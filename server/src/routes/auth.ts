@@ -5,7 +5,7 @@ import { ensureUserFromIdentity } from "../auth/bootstrap.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
 import { signAuthToken } from "../auth/tokens.js";
 import { toOwnUserDto } from "../dto/user.js";
-import { getFirebaseAdmin } from "../auth/firebase.js";
+import { getFirebaseAuth } from "../auth/firebase.js";
 import { verifyClerkSession } from "../auth/clerk.js";
 
 export const authRouter = Router();
@@ -99,7 +99,7 @@ authRouter.post("/session", async (req, res) => {
 
   try {
     if ((process.env.AUTH_MODE ?? "clerk") === "firebase") {
-      const decoded = await getFirebaseAdmin().auth().verifyIdToken(token);
+      const decoded = await getFirebaseAuth().verifyIdToken(token);
       const user = await ensureUserFromIdentity({
         firebaseUid: decoded.uid,
         email: decoded.email ?? null,

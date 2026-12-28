@@ -30,8 +30,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     }
 
     if (process.env.AUTH_MODE === "firebase") {
-      const { getFirebaseAdmin } = await import("./firebase.js");
-      const decoded = await getFirebaseAdmin().auth().verifyIdToken(token);
+      const { getFirebaseAuth } = await import("./firebase.js");
+      const decoded = await getFirebaseAuth().verifyIdToken(token);
       const user = await prisma.user.findUnique({ where: { firebaseUid: decoded.uid } });
       if (!user) {
         res.status(401).json({ error: "Account not found." });

@@ -1,9 +1,16 @@
-import admin from "firebase-admin";
+import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 
-let app: admin.app.App | null = null;
+let app: App | null = null;
 
-export function getFirebaseAdmin(): admin.app.App {
+export function getFirebaseAdmin(): App {
   if (app) return app;
+
+  const existing = getApps()[0];
+  if (existing) {
+    app = existing;
+    return app;
+  }
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -13,8 +20,12 @@ export function getFirebaseAdmin(): admin.app.App {
     throw new Error("Firebase admin credentials are missing.");
   }
 
-  app = admin.initializeApp({
-    credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
+  app = initializeApp({
+    credential: cert({ projectId, clientEmail, privateKey }),
   });
   return app;
+}
+
+export function getFirebaseAuth() {
+  return getAuth(getFirebaseAdmin());
 }
