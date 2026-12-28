@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Meghadootam — Powered by Smart Meetup</title>
+    <meta
+      name="description"
+      content="A community-first social discovery app for friendship, culture, and group meetups."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <span class="cloud cloud-a"></span>
+      <span class="cloud cloud-b"></span>
+      <span class="cloud cloud-c"></span>
+    </div>
+
+    <div class="stage">
+      <aside class="brief">
+        <p class="eyebrow">Visual preview · v1.0</p>
+        <h1>Meghadootam</h1>
+        <p class="tagline">Powered by Smart Meetup</p>
+        <p class="brief-copy">
+          A community-first space for friendship, culture, and group activities.
+          Meetups stay group-only: at least 3 men and 3 women.
+        </p>
+        <ul class="brief-points">
+          <li>Cloud Notes drift for 24 hours, then dissolve quietly</li>
+          <li>Handles only — names, phones, and emails stay private</li>
+          <li>1-on-1 chat opens only after a shared group meetup</li>
+        </ul>
+        <div class="brief-actions">
+          <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+        </div>
+      </aside>
+
+      <div class="phone" id="app" data-screen="welcome">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span class="status-pills">●●●</span>
+        </div>
+
+        <section class="screen welcome-screen" data-view="welcome">
+          <div class="welcome-mark" aria-hidden="true">
+            <svg viewBox="0 0 120 120" role="img">
+              <defs>
+                <linearGradient id="cloudFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F8F6F0" />
+                  <stop offset="100%" stop-color="#d9c7b0" />
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="54" fill="#3B4A6B" />
+              <path
+                d="M34 72c0-10 8-18 18-18 2-9 10-15 20-15 12 0 21 9 22 20 8 1 14 8 14 16 0 9-7 16-16 16H40c-8 0-14-6-14-14 0-3 1-5 2-7z"
+                fill="url(#cloudFill)"
+              />
+              <path d="M48 78h28" stroke="#D96B43" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="welcome-kicker">Megha-Patra · Cloud Notes</p>
+          <h2>Let a cloud carry the invitation.</h2>
+          <p class="welcome-copy">
+            Drop an interest, gather a balanced group, and meet without pressure.
+            Friendship first. Community always.
+          </p>
+          <button class="primary-btn" id="enterApp" type="button">Enter Cloud Hub</button>
+          <p class="welcome-foot">Powered by Smart Meetup</p>
+        </section>
+
+        <header class="app-header hidden" id="appHeader">
+          <div>
+            <p class="header-kicker" id="headerKicker">Cloud Hub</p>
+            <h2 id="headerTitle">Notes drifting near you</h2>
+          </div>
+          <button class="icon-btn" id="headerTheme" type="button" aria-label="Toggle theme">◐</button>
+        </header>
+
+        <main class="app-main hidden" id="appMain">
+          <section class="page" data-page="home" id="page-home"></section>
+          <section class="page hidden" data-page="community" id="page-community"></section>
+          <section class="page hidden" data-page="lounges" id="page-lounges"></section>
+          <section class="page hidden" data-page="safety" id="page-safety"></section>
+          <section class="page hidden" data-page="profile" id="page-profile"></section>
+        </main>
+
+        <button class="note-btn drop-fab hidden" id="dropFab" type="button">+ Drop Cloud Note</button>
+
+        <nav class="tabbar hidden" id="tabbar" aria-label="Primary">
+          <button class="tab active" data-tab="home" type="button">
+            <span>☁</span>
+            Hub
+          </button>
+          <button class="tab" data-tab="community" type="button">
+            <span>◎</span>
+            Events
+          </button>
+          <button class="tab" data-tab="lounges" type="button">
+            <span>◌</span>
+            Circles
+          </button>
+          <button class="tab" data-tab="safety" type="button">
+            <span>⛨</span>
+            Safety
+          </button>
+          <button class="tab" data-tab="profile" type="button">
+            <span>☺</span>
+            Profile
+          </button>
+        </nav>
+
+        <div class="sheet hidden" id="noteSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-card">
+            <div class="sheet-head">
+              <h3 id="sheetTitle">Drop a Cloud Note</h3>
+              <button class="icon-btn" id="closeSheet" type="button" aria-label="Close">✕</button>
+            </div>
+            <form id="noteForm">
+              <label>
+                Title
+                <input name="title" maxlength="60" required placeholder="Sunday Gita circle" />
+              </label>
+              <label>
+                Invitation
+                <textarea name="description" maxlength="180" required placeholder="A quiet gathering to read and reflect together."></textarea>
+              </label>
+              <label>
+                Mode
+                <select name="mode">
+                  <option value="ONLINE">Online · worldwide</option>
+                  <option value="IN_PERSON">In person · same city</option>
+                </select>
+              </label>
+              <fieldset>
+                <legend>Interest tags</legend>
+                <div class="chip-row wrap" id="formTags"></div>
+              </fieldset>
+              <button class="note-btn" type="submit">Release this note</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "meghadootam-ui-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meghadootam visual preview for localhost review",
+  "scripts": {
+    "start": "node server.mjs",
+    "preview": "node server.mjs"
+  }
+}
