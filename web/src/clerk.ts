@@ -1,0 +1,22 @@
+import { Clerk } from "@clerk/clerk-js";
+
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+
+export const clerk = publishableKey ? new Clerk(publishableKey) : null;
+let loaded = false;
+
+export function clerkConfigured() {
+  return Boolean(clerk);
+}
+
+export async function loadClerk() {
+  if (!clerk || loaded) return clerk;
+  await clerk.load();
+  loaded = true;
+  return clerk;
+}
+
+export async function clerkToken() {
+  const client = await loadClerk();
+  return client?.session?.getToken() ?? null;
+}

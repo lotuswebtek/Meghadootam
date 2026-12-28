@@ -1,0 +1,454 @@
+import "./styles.css";
+import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
+import { clerk, clerkConfigured, clerkToken, loadClerk } from "./clerk";
+
+const AVATARS = [
+  { id: "megha", glyph: "मे", color: "#3B4A6B" },
+  { id: "diya", glyph: "दी", color: "#D96B43" },
+  { id: "veer", glyph: "वी", color: "#4A7C59" },
+  { id: "ira", glyph: "इ", color: "#6B5B95" },
+  { id: "kabir", glyph: "क", color: "#2F6F8F" },
+  { id: "tara", glyph: "ता", color: "#B85C38" },
+  { id: "om", glyph: "ॐ", color: "#3B4A6B" },
+  { id: "neel", glyph: "नी", color: "#4A7C59" },
+  { id: "asha", glyph: "आ", color: "#D96B43" },
+  { id: "raga", glyph: "रा", color: "#8A5A44" },
+  { id: "dev", glyph: "दे", color: "#2F6F8F" },
+  { id: "mira", glyph: "मी", color: "#6B5B95" },
+];
+
+type Tab = "home" | "community" | "lounges" | "safety" | "profile";
+
+const state = {
+  theme: (localStorage.getItem("meghadootam.theme") as "light" | "dark" | null) ??
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  tab: "home" as Tab,
+  authMode: "login" as "login" | "register",
+  user: null as OwnUser | null,
+  config: null as InstanceConfig | null,
+  notes: [] as Note[],
+  filter: "All",
+  error: "",
+  notice: "",
+  loading: false,
+};
+
+const app = document.querySelector<HTMLDivElement>("#app")!;
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  localStorage.setItem("meghadootam.theme", state.theme);
+}
+
+function avatarFor(id: string | null) {
+  return AVATARS.find((item) => item.id === id) ?? AVATARS[0];
+}
+
+function hoursLeft(expiresAt: string) {
+  return Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 36e5));
+}
+
+async function boot() {
+  applyTheme();
+  setTokenProvider(clerkToken);
+  state.config = await api.config().catch(() => null);
+  const client = await loadClerk();
+  if (client?.user) {
+    try {
+      const session = await api.session();
+      state.user = session.user;
+      if (state.user.onboardingComplete) await loadFeed();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
+    }
+  }
+  render();
+}
+
+async function loadFeed() {
+  state.notes = await api.feed();
+}
+
+function render() {
+  applyTheme();
+  if (!state.user) {
+    app.innerHTML = welcomeView();
+    bindWelcome();
+    return;
+  }
+  if (!state.user.onboardingComplete) {
+    app.innerHTML = onboardingView();
+    bindOnboarding();
+    return;
+  }
+  app.innerHTML = shellView();
+  bindShell();
+}
+
+function welcomeView() {
+  return `
+    <div class="site">
+      <section class="hero">
+        <p class="eyebrow">Megha-Patra · Cloud Notes</p>
+        <h1>Meghadootam</h1>
+        <p class="tagline">Powered by Smart Meetup</p>
+        <p class="lede">A community-first place for friendship, culture, and group activities. Meetups stay group-only: at least 3 men and 3 women.</p>
+        <div class="hero-points">
+          <span>Handles only</span>
+          <span>24-hour clouds</span>
+          <span>No open 1-on-1 chat</span>
+        </div>
+      </section>
+      <section class="auth-card">
+        ${
+          clerkConfigured()
+            ? `<div id="clerk-sign-in"></div>`
+            : `<p class="lede">Add <code>VITE_CLERK_PUBLISHABLE_KEY</code> to <code>web/.env</code> and <code>CLERK_SECRET_KEY</code> to <code>server/.env</code>, then restart both apps.</p>`
+        }
+        ${state.error ? `<p class="error">${state.error}</p>` : ""}
+        <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+      </section>
+    </div>
+  `;
+}
+
+function onboardingView() {
+  const tags = state.config?.interestTags ?? [];
+  const cities = state.config?.launchCities ?? [];
+  return `
+    <div class="onboard">
+      <p class="eyebrow">First gathering</p>
+      <h1>Choose how the community sees you</h1>
+      <p class="lede">Your legal name, email, and phone stay private. Other members only see your handle.</p>
+      <form id="onboardForm" class="panel">
+        <label>Display handle<input name="displayHandle" required minlength="3" placeholder="megha.notes" value="${state.user?.handle ?? ""}" /></label>
+        <label>Gender
+          <select name="gender" required>
+            <option value="">Needed for the 3 + 3 rule</option>
+            <option value="MAN">Man</option>
+            <option value="WOMAN">Woman</option>
+          </select>
+        </label>
+        <label>City
+          <select name="city" required>
+            <option value="">Choose your city</option>
+            ${cities.map((city) => `<option value="${city}">${city}</option>`).join("")}
+          </select>
+        </label>
+        <fieldset>
+          <legend>Vector avatar</legend>
+          <div class="avatar-grid">
+            ${AVATARS.map(
+              (item) => `
+              <label class="avatar-pick">
+                <input type="radio" name="avatarId" value="${item.id}" ${item.id === "megha" ? "checked" : ""} />
+                <span class="avatar" style="background:${item.color}">${item.glyph}</span>
+              </label>`,
+            ).join("")}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Interest tags</legend>
+          <div class="chip-row wrap">
+            ${tags.map((tag) => `<label class="chip"><input type="checkbox" name="tags" value="${tag}" /> ${tag}</label>`).join("")}
+          </div>
+        </fieldset>
+        ${state.error ? `<p class="error">${state.error}</p>` : ""}
+        <button class="primary-btn" type="submit">Enter the community</button>
+      </form>
+    </div>
+  `;
+}
+
+function shellView() {
+  const titles: Record<Tab, [string, string]> = {
+    home: ["Cloud Hub", "Notes drifting near you"],
+    community: ["Community & Events", "Gather in groups of six"],
+    lounges: ["Circles & Lounges", "After the cloud fills"],
+    safety: ["Safety & Verification", "Trust, quietly held"],
+    profile: ["Profile & Matrix", "Your public handle"],
+  };
+
+  return `
+    <div class="shell">
+      <aside class="sidenav">
+        <div class="brand">
+          <strong>Meghadootam</strong>
+          <span>Powered by Smart Meetup</span>
+        </div>
+        ${navButtons()}
+        <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">${titles[state.tab][0]}</p>
+            <h2>${titles[state.tab][1]}</h2>
+          </div>
+          <button class="note-btn compact" id="dropNote" type="button">+ Drop Cloud Note</button>
+        </header>
+        ${state.notice ? `<p class="notice">${state.notice}</p>` : ""}
+        ${state.error ? `<p class="error">${state.error}</p>` : ""}
+        ${pageView()}
+      </main>
+      <nav class="tabbar">${navButtons()}</nav>
+    </div>
+    <dialog id="noteDialog">
+      <form method="dialog" id="noteForm" class="panel">
+        <h3>Drop a Cloud Note</h3>
+        <label>Title<input name="title" required maxlength="80" /></label>
+        <label>Invitation<textarea name="description" required maxlength="280"></textarea></label>
+        <label>Mode
+          <select name="mode">
+            <option value="ONLINE">Online · worldwide</option>
+            <option value="IN_PERSON">In person · same city</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Interest tags</legend>
+          <div class="chip-row wrap">
+            ${(state.config?.interestTags ?? [])
+              .map((tag) => `<label class="chip"><input type="checkbox" name="tags" value="${tag}" /> ${tag}</label>`)
+              .join("")}
+          </div>
+        </fieldset>
+        <div class="row">
+          <button class="ghost-btn" value="cancel">Cancel</button>
+          <button class="note-btn" value="submit">Release this note</button>
+        </div>
+      </form>
+    </dialog>
+  `;
+}
+
+function navButtons() {
+  const items: Array<[Tab, string, string]> = [
+    ["home", "☁", "Hub"],
+    ["community", "◎", "Events"],
+    ["lounges", "◌", "Circles"],
+    ["safety", "⛨", "Safety"],
+    ["profile", "☺", "Profile"],
+  ];
+  return items
+    .map(
+      ([id, icon, label]) =>
+        `<button class="nav-btn ${state.tab === id ? "active" : ""}" data-tab="${id}" type="button"><span>${icon}</span>${label}</button>`,
+    )
+    .join("");
+}
+
+function pageView() {
+  if (state.tab === "home") return homeView();
+  if (state.tab === "community") return communityView();
+  if (state.tab === "lounges") return loungesView();
+  if (state.tab === "safety") return safetyView();
+  return profileView();
+}
+
+function homeView() {
+  const notes = state.notes.filter(
+    (note) => state.filter === "All" || note.interestTags.includes(state.filter),
+  );
+  return `
+    <div class="chip-row">
+      ${["All", ...(state.config?.interestTags ?? [])]
+        .map((tag) => `<button class="chip ${state.filter === tag ? "active" : ""}" data-filter="${tag}">${tag}</button>`)
+        .join("")}
+    </div>
+    <div class="feed">
+      ${
+        notes.length
+          ? notes.map(noteCard).join("")
+          : `<div class="empty">No clouds drifting yet — drop the first one.</div>`
+      }
+    </div>
+  `;
+}
+
+function noteCard(note: Note) {
+  const total = note.balance.men + note.balance.women;
+  return `
+    <article class="card">
+      <div class="card-top">
+        <span class="pill">${note.mode === "ONLINE" ? "Online" : "In person"}</span>
+        <span class="muted">${hoursLeft(note.expiresAt)}h left</span>
+      </div>
+      <h3>${note.title}</h3>
+      <p class="muted">${note.description}</p>
+      <p class="muted">${note.city ?? "Worldwide"} · ${note.author.handle} ${
+        note.author.verified ? `<span class="verified">Verified</span>` : ""
+      }</p>
+      <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+      <div class="meter"><span class="men" style="width:${(note.balance.men / 3) * 100}%"></span><span class="women" style="width:${(note.balance.women / 3) * 100}%"></span></div>
+      <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women · ${total}/6 joined</p>
+      <button class="${note.joined ? "ghost-btn" : "note-btn"}" data-join="${note.id}" data-joined="${note.joined}">
+        ${note.joined ? "Leave this cloud" : "Join this cloud"}
+      </button>
+    </article>
+  `;
+}
+
+function communityView() {
+  return `
+    <div class="feed">
+      ${state.notes
+        .map(
+          (note) => `
+        <article class="card">
+          <div class="card-top">
+            <span class="pill">Host · ${note.author.handle}</span>
+            <span class="pill">${note.mode === "ONLINE" ? "Online" : note.city}</span>
+          </div>
+          <h3>${note.title}</h3>
+          <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women</p>
+        </article>`,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function loungesView() {
+  return `<div class="empty">Group lounges appear here after a cloud reaches 3 men and 3 women. Direct connections stay closed until both people opt in after a shared meetup.</div>`;
+}
+
+function safetyView() {
+  return `
+    <article class="card">
+      <p class="eyebrow">Verified Member</p>
+      <h3>${state.user?.verified ? "Identity confirmed" : "Verification comes next"}</h3>
+      <p class="muted">Raw ID documents are never stored or shown. Local development can browse notes while verification is being wired.</p>
+      <span class="verified">${state.user?.verified ? "Forest Sage · Verified" : "Not verified yet"}</span>
+    </article>
+    <button class="note-btn" type="button">Emergency block & report</button>
+  `;
+}
+
+function profileView() {
+  const avatar = avatarFor(state.user?.avatarId ?? null);
+  return `
+    <article class="card profile-head">
+      <div class="avatar lg" style="background:${avatar.color}">${avatar.glyph}</div>
+      <div>
+        <h3>${state.user?.handle}</h3>
+        <p class="muted">${state.user?.city ?? "City hidden"} · Within 5 km</p>
+        ${state.user?.verified ? `<span class="verified">Verified Member</span>` : ""}
+      </div>
+    </article>
+    <p class="eyebrow">Interest matrix</p>
+    <div class="chip-row wrap">${(state.user?.interestTags ?? []).map((tag) => `<span class="chip active">${tag}</span>`).join("")}</div>
+    <button class="ghost-btn" id="signOut" type="button">Sign out</button>
+  `;
+}
+
+function bindWelcome() {
+  document.querySelector<HTMLButtonElement>("#themeToggle")!.onclick = toggleTheme;
+  const mount = document.querySelector<HTMLDivElement>("#clerk-sign-in");
+  if (!clerk || !mount) return;
+  clerk.mountSignIn(mount);
+  clerk.addListener(async ({ user }) => {
+    if (!user || state.user) return;
+    try {
+      const session = await api.session();
+      state.user = session.user;
+      state.error = "";
+      if (state.user.onboardingComplete) await loadFeed();
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
+      render();
+    }
+  });
+}
+
+function bindOnboarding() {
+  document.querySelector<HTMLFormElement>("#onboardForm")!.onsubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const tags = data.getAll("tags").map(String);
+    try {
+      state.user = await api.updateMe({
+        displayHandle: String(data.get("displayHandle")).toLowerCase(),
+        gender: String(data.get("gender")),
+        city: String(data.get("city")),
+        avatarId: String(data.get("avatarId")),
+        interestTags: tags,
+      });
+      await loadFeed();
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not save profile.";
+      render();
+    }
+  };
+}
+
+function bindShell() {
+  document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
+    button.onclick = () => {
+      state.tab = button.dataset.tab as Tab;
+      state.notice = "";
+      render();
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((button) => {
+    button.onclick = () => {
+      state.filter = button.dataset.filter ?? "All";
+      render();
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-join]").forEach((button) => {
+    button.onclick = async () => {
+      try {
+        if (button.dataset.joined === "true") await api.leaveNote(button.dataset.join!);
+        else await api.joinNote(button.dataset.join!);
+        await loadFeed();
+        state.error = "";
+        render();
+      } catch (error) {
+        state.error = error instanceof Error ? error.message : "Could not update this cloud.";
+        render();
+      }
+    };
+  });
+  document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", toggleTheme);
+  document.querySelector<HTMLButtonElement>("#signOut")?.addEventListener("click", async () => {
+    setToken(null);
+    state.user = null;
+    await clerk?.signOut();
+    render();
+  });
+  const dialog = document.querySelector<HTMLDialogElement>("#noteDialog")!;
+  document.querySelector<HTMLButtonElement>("#dropNote")!.onclick = () => dialog.showModal();
+  document.querySelector<HTMLFormElement>("#noteForm")!.onsubmit = async (event) => {
+    const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value !== "submit") return;
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    try {
+      await api.createNote({
+        title: String(data.get("title")),
+        description: String(data.get("description")),
+        mode: String(data.get("mode")),
+        interestTags: data.getAll("tags").map(String),
+      });
+      dialog.close();
+      await loadFeed();
+      state.tab = "home";
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not drop this note.";
+      dialog.close();
+      render();
+    }
+  };
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  render();
+}
+
+boot();

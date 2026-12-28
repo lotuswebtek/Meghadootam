@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MAN
+  WOMAN
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum NoteMode {
+  ONLINE
+  IN_PERSON
+}
+
+enum NoteStatus {
+  OPEN
+  FILLED
+  DISSOLVED
+}
+
+/// Public-facing member record. Never store legal name, email, or phone here.
+model User {
+  id                   String             @id @default(cuid())
+  firebaseUid          String             @unique
+  displayHandle        String             @unique
+  gender               Gender?
+  city                 String?
+  neighborhood         String?
+  avatarId             String?
+  interestTags         String[]
+  verificationStatus   VerificationStatus @default(UNVERIFIED)
+  onboardingComplete   Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  privateProfile       PrivateProfile?
+  notes                CloudNote[]
+  joins                NoteJoin[]
+  loungeMemberships    LoungeMember[]
+
+  @@index([city])
+  @@index([verificationStatus])
+}
+
+/// Private identity data. Never returned by public API responses.
+model PrivateProfile {
+  userId       String  @id
+  legalName    String?
+  email        String? @unique
+  phone        String?
+  passwordHash String?
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CloudNote {
+  id           String     @id @default(cuid())
+  authorId     String
+  title        String
+  description  String
+  interestTags String[]
+  mode         NoteMode
+  city         String?
+  scheduledFor DateTime?
+  status       NoteStatus @default(OPEN)
+  createdAt    DateTime   @default(now())
+  expiresAt    DateTime
+  author       User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  joins        NoteJoin[]
+  lounge       Lounge?
+
+  @@index([status, expiresAt])
+  @@index([city])
+}
+
+model NoteJoin {
+  id        String    @id @default(cuid())
+  noteId    String
+  userId    String
+  createdAt DateTime  @default(now())
+  note      CloudNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, userId])
+}
+
+model Lounge {
+  id        String         @id @default(cuid())
+  noteId    String         @unique
+  videoLink String
+  createdAt DateTime       @default(now())
+  note      CloudNote      @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  members   LoungeMember[]
+}
+
+model LoungeMember {
+  loungeId String
+  userId   String
+  lounge   Lounge @relation(fields: [loungeId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([loungeId, userId])
+}
