@@ -9,7 +9,8 @@
     "preview": "vite preview --host --port 4173"
   },
   "dependencies": {
-    "@clerk/clerk-js": "^6.50.6"
+    "@clerk/clerk-js": "^6.50.6",
+    "@clerk/ui": "^1.48.0"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

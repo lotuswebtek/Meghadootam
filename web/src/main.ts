@@ -52,7 +52,12 @@ async function boot() {
   applyTheme();
   setTokenProvider(clerkToken);
   state.config = await api.config().catch(() => null);
-  const client = await loadClerk();
+  let client = null;
+  try {
+    client = await loadClerk();
+  } catch (error) {
+    state.error = error instanceof Error ? error.message : "Could not load Clerk.";
+  }
   if (client?.user) {
     try {
       const session = await api.session();
@@ -345,7 +350,13 @@ function bindWelcome() {
   document.querySelector<HTMLButtonElement>("#themeToggle")!.onclick = toggleTheme;
   const mount = document.querySelector<HTMLDivElement>("#clerk-sign-in");
   if (!clerk || !mount) return;
-  clerk.mountSignIn(mount);
+  try {
+    clerk.mountSignIn(mount);
+  } catch (error) {
+    state.error = error instanceof Error ? error.message : "Could not open Clerk sign-in.";
+    render();
+    return;
+  }
   clerk.addListener(async ({ user }) => {
     if (!user || state.user) return;
     try {

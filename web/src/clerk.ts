@@ -1,4 +1,5 @@
 import { Clerk } from "@clerk/clerk-js";
+import { ui } from "@clerk/ui";
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -11,7 +12,7 @@ export function clerkConfigured() {
 
 export async function loadClerk() {
   if (!clerk || loaded) return clerk;
-  await clerk.load();
+  await clerk.load({ ui });
   loaded = true;
   return clerk;
 }
