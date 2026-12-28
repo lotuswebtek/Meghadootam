@@ -1,0 +1,20 @@
+{
+  "name": "meghadootam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meghadootam monorepo on the Smart Meetup engine",
+  "workspaces": [
+    "server",
+    "jobs"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=server",
+    "dev:jobs": "npm run dev --workspace=jobs",
+    "dev:ui": "npm start --prefix ui-preview",
+    "lint": "npm run lint --workspace=server && npm run lint --workspace=jobs",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
