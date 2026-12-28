@@ -1,0 +1,36 @@
+{
+  "appId": "meghadootam",
+  "appName": "Meghadootam",
+  "tagline": "Meghadootam — Powered by Smart Meetup",
+  "quota": {
+    "men": 3,
+    "women": 3,
+    "minTotal": 6
+  },
+  "noteLifetimeHours": 24,
+  "interestTags": [
+    "Gita study",
+    "Classical music",
+    "Yoga",
+    "Temple heritage",
+    "Sanskrit",
+    "Sattvic cooking",
+    "Philosophy",
+    "Festivals",
+    "Nature walks",
+    "Community seva",
+    "Kathak",
+    "Book circle"
+  ],
+  "launchCities": [
+    "Mumbai",
+    "Pune",
+    "Bengaluru",
+    "Delhi NCR",
+    "Hyderabad",
+    "Ahmedabad",
+    "Chennai",
+    "Kolkata",
+    "Jaipur"
+  ]
+}
