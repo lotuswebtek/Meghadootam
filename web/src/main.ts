@@ -38,6 +38,8 @@ const state = {
 const app = document.querySelector<HTMLDivElement>("#app")!;
 let clerkListenerBound = false;
 let clerkMount: HTMLDivElement | null = null;
+let mountedAuthKind: "signin" | "signup" | null = null;
+let clerkMountTimer = 0;
 
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme);
@@ -57,23 +59,29 @@ async function boot() {
   setTokenProvider(clerkToken);
   setClerkAppNavigate((to, replace) => {
     const path = to.split("?")[0]?.split("#")[0] || "/";
-    state.publicPage = pageFromPath(path);
+    const nextPage = pageFromPath(path);
+    const samePage = nextPage === state.publicPage;
+    state.publicPage = nextPage;
     if (replace) history.replaceState({}, "", to);
     else history.pushState({}, "", to);
-    render();
+    if (!samePage) render();
   });
   window.addEventListener("popstate", () => {
     state.publicPage = pageFromPath(window.location.pathname);
     render();
   });
   render();
-  state.config = await api.config().catch(() => null);
+  if (!clerkConfigured()) {
+    state.error = "Sign-in is not configured on this site.";
+  }
+  const configPromise = api.config().catch(() => null);
   let client = null;
   try {
     client = await loadClerk();
   } catch (error) {
     state.error = error instanceof Error ? error.message : "Could not load Clerk.";
   }
+  state.config = await configPromise;
   state.publicPage = pageFromPath(window.location.pathname);
   render();
   if (client?.user) {
@@ -102,17 +110,36 @@ function goPublic(page: PublicPage) {
   render();
 }
 
+function currentAuthKind() {
+  if (state.user) return null;
+  if (state.publicPage === "signin" || state.publicPage === "signup") return state.publicPage;
+  return null;
+}
+
+function clerkBoxMounted() {
+  return Boolean(
+    clerkMount &&
+      document.contains(clerkMount) &&
+      clerkMount.childElementCount > 0 &&
+      mountedAuthKind &&
+      mountedAuthKind === currentAuthKind(),
+  );
+}
+
 function render() {
   applyTheme();
-  unmountClerkAuth();
+  const keepClerkBox = clerkBoxMounted();
+  if (!keepClerkBox) unmountClerkAuth();
   if (!state.user) {
-    app.innerHTML = publicSiteView(
-      state.publicPage,
-      clerkConfigured() && clerkIsReady(),
-      state.notice,
-      state.error,
-    );
-    bindPublic();
+    if (!keepClerkBox) {
+      app.innerHTML = publicSiteView(
+        state.publicPage,
+        clerkConfigured() && clerkIsReady(),
+        state.notice,
+        state.error,
+      );
+      bindPublic();
+    }
     return;
   }
   if (!state.user.onboardingComplete) {
@@ -377,33 +404,59 @@ function bindPublic() {
   const mount = document.querySelector<HTMLDivElement>("#clerk-auth");
   if (!clerk || !clerkIsReady() || !mount) return;
   clerkMount = mount;
-  try {
-    const appearance = {
-      elements: {
-        headerTitle: { display: "none" },
-        headerSubtitle: { display: "none" },
-      },
-    };
-    if (state.publicPage === "signup") {
-      clerk.mountSignUp(mount, {
-        routing: "virtual",
-        signInUrl: "/sign-in",
-        fallbackRedirectUrl: "/",
-        appearance,
-      } as never);
-    } else {
-      clerk.mountSignIn(mount, {
-        routing: "virtual",
-        signUpUrl: "/sign-up",
-        fallbackRedirectUrl: "/",
-        appearance,
-      } as never);
-    }
-  } catch (error) {
-    state.error = error instanceof Error ? error.message : "Could not open Clerk.";
-    mount.innerHTML = `<p class="error">${state.error}</p>`;
+  mountedAuthKind = state.publicPage === "signup" ? "signup" : "signin";
+
+  if (clerk.user) {
+    mount.innerHTML = `
+      <p class="lede">You're already signed in. Opening your community…</p>
+      <button class="ghost-btn" id="clerkSignedInOut" type="button">Sign out</button>
+    `;
+    document.querySelector<HTMLButtonElement>("#clerkSignedInOut")?.addEventListener("click", async () => {
+      setToken(null);
+      state.user = null;
+      await clerk?.signOut();
+      render();
+    });
     return;
   }
+
+  const mountClerkBox = () => {
+    if (!clerk || !clerkMount) return;
+    try {
+      const appearance = {
+        elements: {
+          headerTitle: { display: "none" },
+          headerSubtitle: { display: "none" },
+        },
+      };
+      if (state.publicPage === "signup") {
+        clerk.mountSignUp(clerkMount, {
+          routing: "virtual",
+          signInUrl: "/sign-in",
+          fallbackRedirectUrl: "/",
+          appearance,
+        } as never);
+      } else {
+        clerk.mountSignIn(clerkMount, {
+          routing: "virtual",
+          signUpUrl: "/sign-up",
+          fallbackRedirectUrl: "/",
+          appearance,
+        } as never);
+      }
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not open Clerk.";
+      clerkMount.innerHTML = `<p class="error">${state.error}</p>`;
+    }
+  };
+
+  mountClerkBox();
+  window.clearTimeout(clerkMountTimer);
+  clerkMountTimer = window.setTimeout(() => {
+    if (!clerkMount || clerkMount.childElementCount > 0) return;
+    if (state.publicPage !== "signin" && state.publicPage !== "signup") return;
+    mountClerkBox();
+  }, 500);
   if (!clerkListenerBound) {
     clerkListenerBound = true;
     clerk.addListener(async ({ user }) => {
@@ -423,7 +476,12 @@ function bindPublic() {
 }
 
 function unmountClerkAuth() {
-  if (!clerk || !clerkMount) return;
+  window.clearTimeout(clerkMountTimer);
+  mountedAuthKind = null;
+  if (!clerk || !clerkMount) {
+    clerkMount = null;
+    return;
+  }
   try {
     clerk.unmountSignIn(clerkMount);
   } catch {
@@ -526,6 +584,7 @@ function bindShell() {
 
 function toggleTheme() {
   state.theme = state.theme === "dark" ? "light" : "dark";
+  unmountClerkAuth();
   render();
 }
 

@@ -28,12 +28,26 @@ function isAuthPath(pathname: string) {
   );
 }
 
+function authKind(pathname: string) {
+  if (pathname === "/sign-up" || pathname.startsWith("/sign-up/")) return "signup";
+  if (pathname === "/sign-in" || pathname.startsWith("/sign-in/")) return "signin";
+  return null;
+}
+
 function isClerkHost(hostname: string) {
   return hostname.includes("accounts.dev") || hostname.includes("clerk.");
 }
 
+function isClerkInternalPath(value: string) {
+  return value.includes("CLERK-ROUTER");
+}
+
 function clerkNavigate(to: string, replace: boolean) {
+  if (isClerkInternalPath(to)) return;
+
   const url = new URL(to, window.location.origin);
+  if (isClerkInternalPath(url.pathname)) return;
+
   const currentAuth = isAuthPath(window.location.pathname);
   const targetAuth = isAuthPath(url.pathname) || /\/sign-in|\/sign-up/.test(url.pathname);
 
@@ -51,6 +65,16 @@ function clerkNavigate(to: string, replace: boolean) {
   }
 
   const next = `${url.pathname}${url.search}${url.hash}`;
+  const sameAuthPage =
+    authKind(window.location.pathname) !== null &&
+    authKind(window.location.pathname) === authKind(url.pathname);
+
+  if (sameAuthPage) {
+    if (replace) history.replaceState({}, "", next);
+    else history.pushState({}, "", next);
+    return;
+  }
+
   if (appNavigate) {
     appNavigate(next, replace);
     return;
