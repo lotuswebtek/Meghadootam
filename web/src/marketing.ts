@@ -1,13 +1,15 @@
 export type PublicPage = "home" | "how" | "community" | "safety" | "contact" | "signin" | "signup";
 
+const INTERESTS = ["Yoga", "Kirtan", "Temple walks", "Study circles", "Cooking", "Poetry", "Seva", "Music"];
+
 export function pageFromPath(pathname: string): PublicPage {
   const path = pathname.replace(/\/$/, "") || "/";
   if (path === "/how-it-works") return "how";
   if (path === "/community") return "community";
   if (path === "/safety") return "safety";
   if (path === "/contact") return "contact";
-  if (path === "/sign-in") return "signin";
-  if (path === "/sign-up") return "signup";
+  if (path === "/sign-in" || path.startsWith("/sign-in/")) return "signin";
+  if (path === "/sign-up" || path.startsWith("/sign-up/")) return "signup";
   return "home";
 }
 
@@ -28,6 +30,10 @@ function clouds() {
       <div class="cloud cloud-c"></div>
       <div class="cloud cloud-d"></div>
       <div class="cloud cloud-e"></div>
+      <div class="cloud cloud-f"></div>
+      <div class="spark s1"></div>
+      <div class="spark s2"></div>
+      <div class="spark s3"></div>
       <div class="mist"></div>
     </div>
   `;
@@ -77,6 +83,7 @@ function footer() {
         <a href="/how-it-works" data-page="how">How it works</a>
         <a href="/safety" data-page="safety">Safety</a>
         <a href="/contact" data-page="contact">Contact</a>
+        <a href="/sign-in" data-page="signin">Sign in</a>
         <a href="/sign-up" data-page="signup">Sign up</a>
       </div>
     </footer>
@@ -89,10 +96,11 @@ function homePage() {
       <div class="hero-copy">
         <p class="eyebrow">Megha-Patra · Cloud Notes</p>
         <h1>Drop a note.<br />Watch a circle form.</h1>
-        <p class="lede">Meghadootam is a community home for friendship, culture, and group gatherings. Cloud Notes drift for 24 hours. When 3 men and 3 women join, a lounge opens.</p>
+        <p class="lede">A warm community for friendship, culture, and group gatherings. Pick an interest, join a drifting cloud, and meet when 3 men and 3 women are ready.</p>
         <div class="hero-actions">
-          <a class="note-btn compact" href="/sign-up" data-page="signup">Sign up free</a>
-          <a class="ghost-btn" href="/how-it-works" data-page="how">See how clouds work</a>
+          <a class="note-btn compact" href="/sign-up" data-page="signup">Become a member</a>
+          <a class="ghost-btn" href="#try-cloud">Try a cloud</a>
+          <a class="ghost-btn" href="/sign-in" data-page="signin">Sign in</a>
         </div>
         <div class="hero-points">
           <span>Handles only</span>
@@ -100,7 +108,7 @@ function homePage() {
           <span>No open 1-on-1 chat</span>
         </div>
       </div>
-      <div class="hero-visual">
+      <div class="hero-visual" id="heroVisual">
         <article class="float-note n1">
           <span>Online · Yoga</span>
           <strong>Sunrise stretch circle</strong>
@@ -118,13 +126,105 @@ function homePage() {
         </article>
       </div>
     </section>
+
+    <div class="marquee reveal" aria-hidden="true">
+      <div class="marquee-track">
+        ${["Yoga at dawn", "Kirtan evenings", "Study circles", "Temple walks", "Shared kitchens", "Poetry under clouds", "Music rooms", "City seva"]
+          .concat(["Yoga at dawn", "Kirtan evenings", "Study circles", "Temple walks", "Shared kitchens", "Poetry under clouds", "Music rooms", "City seva"])
+          .map((item) => `<span>${item}</span>`)
+          .join("")}
+      </div>
+    </div>
+
+    <section class="band reveal" id="try-cloud">
+      <p class="eyebrow">Try it</p>
+      <h2>Fill a cloud and feel the circle open</h2>
+      <p class="lede">This is a playground, not a real meetup. Tap to join as a man or a woman and watch the lounge appear at 3 + 3.</p>
+      <div class="playground glass-card">
+        <div class="playground-top">
+          <div>
+            <p class="eyebrow">Cloud Note</p>
+            <h3 id="playTitle">Evening kirtan circle</h3>
+            <p class="muted" id="playMeta">Online · worldwide · 24 hours</p>
+          </div>
+          <div class="chip-row" id="playTags">
+            ${INTERESTS.map((tag, index) => `<button class="chip ${index === 1 ? "active" : ""}" data-play-tag="${tag}" type="button">${tag}</button>`).join("")}
+          </div>
+        </div>
+        <div class="meter lg"><span class="men" id="playMenBar"></span><span class="women" id="playWomenBar"></span></div>
+        <p class="muted" id="playCount">0/3 Men, 0/3 Women · 0/6 joined</p>
+        <div class="hero-actions">
+          <button class="ghost-btn" id="joinMan" type="button">Join as a man</button>
+          <button class="ghost-btn" id="joinWoman" type="button">Join as a woman</button>
+          <button class="note-btn compact" id="resetPlay" type="button">Reset cloud</button>
+        </div>
+        <p class="notice" id="playNotice">The lounge stays closed until the circle is complete.</p>
+      </div>
+    </section>
+
     <section class="band reveal">
       <p class="eyebrow">What we do</p>
       <h2>A softer way to meet in real groups</h2>
       <div class="feature-grid">
-        <article class="glass-card"><h3>Cloud Notes</h3><p>Share an interest. Verified members with matching tags can join. The note stays public only while it is open.</p></article>
-        <article class="glass-card"><h3>Balanced circles</h3><p>Every gathering needs at least 3 men and 3 women. The lounge and video room appear only when the group is complete.</p></article>
-        <article class="glass-card"><h3>Private by default</h3><p>People see your display handle. Legal name, phone, email, and live location stay hidden.</p></article>
+        <article class="glass-card lift"><div class="icon-cloud"></div><h3>Cloud Notes</h3><p>Share an interest. Verified members with matching tags can join. The note stays public only while it is open.</p></article>
+        <article class="glass-card lift"><div class="icon-cloud"></div><h3>Balanced circles</h3><p>Every gathering needs at least 3 men and 3 women. The lounge and video room appear only when the group is complete.</p></article>
+        <article class="glass-card lift"><div class="icon-cloud"></div><h3>Private by default</h3><p>People see your display handle. Legal name, phone, email, and live location stay hidden.</p></article>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <p class="eyebrow">Why members stay</p>
+      <h2>Come for the gathering. Stay for the people.</h2>
+      <div class="story-grid">
+        <article class="glass-card lift"><span class="story-kicker">01</span><h3>Friendship first</h3><p>Meghadootam is for company, culture, and shared practice. It is not a matchmaking or marriage service.</p></article>
+        <article class="glass-card lift"><span class="story-kicker">02</span><h3>Online or nearby</h3><p>Online clouds are worldwide. In-person clouds stay in the same city, with only a coarse area such as “Within 5 km”.</p></article>
+        <article class="glass-card lift"><span class="story-kicker">03</span><h3>Quiet endings</h3><p>If a cloud never fills, it drifts away after 24 hours. There is no public failure record.</p></article>
+        <article class="glass-card lift"><span class="story-kicker">04</span><h3>Direct chat waits</h3><p>1-on-1 messages stay closed until both people opt in after sharing a filled lounge.</p></article>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <p class="eyebrow">A day in the clouds</p>
+      <h2>From a small note to a real gathering</h2>
+      <div class="timeline">
+        <article class="glass-card"><span>Morning</span><h3>Drop a Cloud Note</h3><p>“Sunday temple walk, easy pace, everyone welcome.” The note begins to drift.</p></article>
+        <article class="glass-card"><span>Afternoon</span><h3>Members join</h3><p>Handles appear. The meter moves. People can leave while the cloud is still open.</p></article>
+        <article class="glass-card"><span>Evening</span><h3>The lounge opens</h3><p>At 3 men and 3 women, the six members get a private lounge and a video room.</p></article>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <p class="eyebrow">Questions</p>
+      <h2>A few things people ask before joining</h2>
+      <div class="faq">
+        <details class="glass-card" open>
+          <summary>Is this a dating app?</summary>
+          <p>No. Meghadootam is a friendship and culture community. Gatherings stay group-only.</p>
+        </details>
+        <details class="glass-card">
+          <summary>Who can see my real name?</summary>
+          <p>Other members see your display handle. Legal name, email, and phone stay private.</p>
+        </details>
+        <details class="glass-card">
+          <summary>What if a cloud does not fill?</summary>
+          <p>It dissolves after 24 hours. Participants get a gentle private note, and nothing public remains.</p>
+        </details>
+        <details class="glass-card">
+          <summary>Can I message someone privately?</summary>
+          <p>Only after you both opt in, and only after sharing a filled group lounge.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta-band reveal">
+      <div>
+        <p class="eyebrow">Join the sky</p>
+        <h2>Your first cloud can start today</h2>
+        <p class="lede">Create a handle, choose your interests, and drop a note. The circle forms when the group is ready.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="note-btn compact" href="/sign-up" data-page="signup">Sign up free</a>
+        <a class="ghost-btn" href="/sign-in" data-page="signin">I already have an account</a>
       </div>
     </section>
   `;
@@ -202,7 +302,7 @@ function contactPage(notice: string, error: string) {
 
 function authPage(kind: "signin" | "signup", clerkReady: boolean, error: string) {
   return `
-    <section class="auth-stage reveal">
+    <section class="auth-stage reveal visible">
       <div class="glass-card auth-panel">
         <p class="eyebrow">${kind === "signup" ? "Join the community" : "Welcome back"}</p>
         <h1>${kind === "signup" ? "Create your Meghadootam account" : "Sign in to Meghadootam"}</h1>
@@ -245,11 +345,17 @@ export function publicSiteView(page: PublicPage, clerkReady: boolean, notice: st
   `;
 }
 
+function pageFromLink(link: HTMLAnchorElement): PublicPage {
+  const marked = link.dataset.page as PublicPage | undefined;
+  if (marked) return marked;
+  return pageFromPath(new URL(link.href, window.location.origin).pathname);
+}
+
 export function bindPublicChrome(onNavigate: (page: PublicPage) => void, onTheme: () => void) {
   document.querySelectorAll<HTMLAnchorElement>("[data-page]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      onNavigate(link.dataset.page as PublicPage);
+      onNavigate(pageFromLink(link));
     });
   });
   document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", onTheme);
@@ -263,7 +369,69 @@ export function bindPublicChrome(onNavigate: (page: PublicPage) => void, onTheme
         if (entry.isIntersecting) entry.target.classList.add("visible");
       });
     },
-    { threshold: 0.16 },
+    { threshold: 0.12 },
   );
   document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
+  bindHomePlay();
+  bindParallax();
+}
+
+function bindParallax() {
+  const visual = document.querySelector<HTMLElement>("#heroVisual");
+  if (!visual || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  visual.addEventListener("pointermove", (event) => {
+    const rect = visual.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    visual.style.setProperty("--tilt-x", `${(y * -8).toFixed(2)}deg`);
+    visual.style.setProperty("--tilt-y", `${(x * 10).toFixed(2)}deg`);
+  });
+  visual.addEventListener("pointerleave", () => {
+    visual.style.setProperty("--tilt-x", "0deg");
+    visual.style.setProperty("--tilt-y", "0deg");
+  });
+}
+
+function bindHomePlay() {
+  const menBar = document.querySelector<HTMLElement>("#playMenBar");
+  const womenBar = document.querySelector<HTMLElement>("#playWomenBar");
+  const count = document.querySelector<HTMLElement>("#playCount");
+  const notice = document.querySelector<HTMLElement>("#playNotice");
+  const title = document.querySelector<HTMLElement>("#playTitle");
+  if (!menBar || !womenBar || !count || !notice || !title) return;
+
+  let men = 0;
+  let women = 0;
+
+  const paint = () => {
+    menBar.style.width = `${(men / 3) * 100}%`;
+    womenBar.style.width = `${(women / 3) * 100}%`;
+    count.textContent = `${men}/3 Men, ${women}/3 Women · ${men + women}/6 joined`;
+    notice.textContent =
+      men === 3 && women === 3
+        ? "The circle is complete. In the real app, a lounge and video room would open now."
+        : "The lounge stays closed until the circle is complete.";
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-play-tag]").forEach((button) => {
+    button.onclick = () => {
+      document.querySelectorAll("[data-play-tag]").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      title.textContent = `${button.dataset.playTag} circle`;
+    };
+  });
+  document.querySelector<HTMLButtonElement>("#joinMan")!.onclick = () => {
+    if (men < 3) men += 1;
+    paint();
+  };
+  document.querySelector<HTMLButtonElement>("#joinWoman")!.onclick = () => {
+    if (women < 3) women += 1;
+    paint();
+  };
+  document.querySelector<HTMLButtonElement>("#resetPlay")!.onclick = () => {
+    men = 0;
+    women = 0;
+    paint();
+  };
+  paint();
 }

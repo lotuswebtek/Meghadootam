@@ -36,6 +36,7 @@ const state = {
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
+let clerkListenerBound = false;
 
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme);
@@ -66,6 +67,8 @@ async function boot() {
       state.user = session.user;
       if (state.user.onboardingComplete) await loadFeed();
     } catch (error) {
+      state.publicPage = "signin";
+      history.replaceState({}, "", "/sign-in");
       state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
     }
   }
@@ -83,7 +86,9 @@ async function loadFeed() {
 function goPublic(page: PublicPage) {
   state.publicPage = page;
   state.notice = "";
+  if (page !== "signin" && page !== "signup") state.error = "";
   history.pushState({}, "", pathForPage(page));
+  window.scrollTo({ top: 0, behavior: "smooth" });
   render();
 }
 
@@ -356,26 +361,56 @@ function bindPublic() {
   const mount = document.querySelector<HTMLDivElement>("#clerk-auth");
   if (!clerk || !mount) return;
   try {
-    if (state.publicPage === "signup") clerk.mountSignUp(mount, { signInUrl: "/sign-in" });
-    else clerk.mountSignIn(mount, { signUpUrl: "/sign-up" });
+    clerk.unmountSignIn?.(mount);
+    clerk.unmountSignUp?.(mount);
+  } catch {
+    // The first visit has nothing to unmount.
+  }
+  try {
+    const appearance = {
+      elements: {
+        headerTitle: { display: "none" },
+        headerSubtitle: { display: "none" },
+      },
+    };
+    if (state.publicPage === "signup") {
+      clerk.mountSignUp(mount, {
+        routing: "virtual",
+        signInUrl: "/sign-in",
+        fallbackRedirectUrl: "/",
+        appearance,
+      } as never);
+    } else {
+      clerk.mountSignIn(mount, {
+        routing: "virtual",
+        signUpUrl: "/sign-up",
+        fallbackRedirectUrl: "/",
+        appearance,
+      } as never);
+    }
   } catch (error) {
     state.error = error instanceof Error ? error.message : "Could not open Clerk.";
     render();
     return;
   }
-  clerk.addListener(async ({ user }) => {
-    if (!user || state.user) return;
-    try {
-      const session = await api.session();
-      state.user = session.user;
-      state.error = "";
-      if (state.user.onboardingComplete) await loadFeed();
-      render();
-    } catch (error) {
-      state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
-      render();
-    }
-  });
+  if (!clerkListenerBound) {
+    clerkListenerBound = true;
+    clerk.addListener(async ({ user }) => {
+      if (!user || state.user) return;
+      try {
+        const session = await api.session();
+        state.user = session.user;
+        state.error = "";
+        if (state.user.onboardingComplete) await loadFeed();
+        render();
+      } catch (error) {
+        state.publicPage = "signin";
+        history.replaceState({}, "", "/sign-in");
+        state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
+        render();
+      }
+    });
+  }
 }
 
 function bindOnboarding() {
