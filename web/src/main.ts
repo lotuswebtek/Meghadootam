@@ -72,6 +72,7 @@ const state = {
   circles: emptyCircles(),
   safety: emptySafety(),
   clerkSignedIn: false,
+  authChecked: false,
   events: emptyEvents(),
   badges: [] as Badge[],
   notifications: [] as AppNotification[],
@@ -128,10 +129,15 @@ async function boot() {
   }
   state.config = await configPromise;
   state.publicPage = pageFromPath(window.location.pathname);
-  render();
+  state.authChecked = true;
   state.clerkSignedIn = Boolean(client?.user);
   if (client?.user) {
     await openMemberSession();
+    if (state.publicPage === "signin" || state.publicPage === "signup") {
+      state.tab = "home";
+      state.publicPage = "home";
+      history.replaceState({}, "", "/hub");
+    }
   }
   render();
 }
@@ -143,6 +149,7 @@ function isMemberPath(pathname = window.location.pathname) {
 
 function openMemberPath() {
   if (!isMemberPath()) history.pushState({}, "", "/hub");
+  state.publicPage = "home";
 }
 
 function memberChrome(): MemberChrome | null {
@@ -272,13 +279,51 @@ async function openCommunitySession() {
   }
 }
 
+function signedInNow() {
+  return Boolean(state.user || state.clerkSignedIn || clerk?.user);
+}
+
+function isAuthPage(page = state.publicPage) {
+  return page === "signin" || page === "signup";
+}
+
 function goPublic(page: PublicPage) {
+  if (signedInNow() && isAuthPage(page)) {
+    state.tab = "home";
+    state.publicPage = "home";
+    state.notice = "";
+    state.error = "";
+    history.replaceState({}, "", "/hub");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    render();
+    return;
+  }
   state.publicPage = page;
   state.notice = "";
   if (page !== "signin" && page !== "signup") state.error = "";
   history.pushState({}, "", pathForPage(page));
   window.scrollTo({ top: 0, behavior: "smooth" });
   render();
+}
+
+function openingCommunityView() {
+  const signedIn = signedInNow();
+  return `
+    <div class="member-frame">
+      ${signedIn ? memberHeader() : ""}
+      <div class="onboard">
+        <p class="eyebrow">${signedIn ? "Signed in" : "Meghadootam"}</p>
+        <h1>${signedIn ? "Opening your community…" : "Opening…"}</h1>
+        <p class="lede">${
+          signedIn
+            ? "Cloud Hub, events, lounges, verification, and your profile are inside the member app."
+            : "Checking your sign-in, then opening the right page."
+        }</p>
+        ${state.error ? `<p class="error">${state.error}</p>` : ""}
+        ${signedIn ? `<button class="note-btn" id="retrySession" type="button">Open Cloud Hub</button>` : ""}
+      </div>
+    </div>
+  `;
 }
 
 function currentAuthKind() {
@@ -299,9 +344,18 @@ function clerkBoxMounted() {
 
 function render() {
   applyTheme();
+  if (signedInNow() && isAuthPage() && !isMemberPath()) {
+    state.tab = "home";
+    state.publicPage = "home";
+    history.replaceState({}, "", "/hub");
+  }
   const keepClerkBox = clerkBoxMounted();
   if (!keepClerkBox) unmountClerkAuth();
   if (!isMemberPath()) {
+    if (isAuthPage() && clerkConfigured() && !state.authChecked) {
+      app.innerHTML = openingCommunityView();
+      return;
+    }
     if (!keepClerkBox) {
       app.innerHTML = publicSiteView(
         state.publicPage,
@@ -315,24 +369,15 @@ function render() {
     return;
   }
   if (!state.user) {
-    if (state.clerkSignedIn || clerk?.user) {
-      app.innerHTML = `
-        <div class="member-frame">
-          ${memberHeader()}
-          <div class="onboard">
-            <p class="eyebrow">Signed in</p>
-            <h1>Opening your community…</h1>
-            <p class="lede">Cloud Hub, events, lounges, verification, and your profile are inside the member app.</p>
-            ${state.error ? `<p class="error">${state.error}</p>` : ""}
-            <button class="note-btn" id="retrySession" type="button">Open Cloud Hub</button>
-          </div>
-        </div>
-      `;
-      bindMemberChrome();
-      document.querySelector<HTMLButtonElement>("#retrySession")?.addEventListener("click", async () => {
-        await openMemberSession();
-        render();
-      });
+    if (!state.authChecked || signedInNow()) {
+      app.innerHTML = openingCommunityView();
+      if (signedInNow()) {
+        bindMemberChrome();
+        document.querySelector<HTMLButtonElement>("#retrySession")?.addEventListener("click", async () => {
+          await openMemberSession();
+          render();
+        });
+      }
       return;
     }
     state.publicPage = "signin";
@@ -731,14 +776,8 @@ function bindPublic() {
   mountedAuthKind = state.publicPage === "signup" ? "signup" : "signin";
 
   if (clerk.user) {
-    mount.innerHTML = `
-      <p class="lede">You're already signed in. Opening your community…</p>
-      <button class="ghost-btn" id="clerkSignedInOut" type="button">Sign out</button>
-    `;
-    document.querySelector<HTMLButtonElement>("#clerkSignedInOut")?.addEventListener("click", async () => {
-      await signOutMember();
-    });
     void openMemberSession().then(() => {
+      state.tab = "home";
       openMemberPath();
       render();
     });
