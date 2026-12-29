@@ -307,7 +307,7 @@ function authPage(kind: "signin" | "signup", clerkReady: boolean, error: string)
         <p class="eyebrow">${kind === "signup" ? "Join the community" : "Welcome back"}</p>
         <h1>${kind === "signup" ? "Create your Meghadootam account" : "Sign in to Meghadootam"}</h1>
         <p class="lede">${kind === "signup" ? "Sign up to drop Cloud Notes, join circles, and keep your legal identity private." : "Use the same account to return to your clouds and lounges."}</p>
-        ${clerkReady ? `<div id="clerk-auth"></div>` : `<p class="lede">Sign-in is being configured for this site.</p>`}
+        ${clerkReady ? `<div id="clerk-auth"></div>` : `<p class="lede">Opening sign-in…</p>`}
         ${error ? `<p class="error">${error}</p>` : ""}
         <p class="muted">${
           kind === "signup"

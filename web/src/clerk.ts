@@ -10,6 +10,10 @@ export function clerkConfigured() {
   return Boolean(clerk);
 }
 
+export function clerkIsReady() {
+  return loaded;
+}
+
 export async function loadClerk() {
   if (!clerk || loaded) return clerk;
   await clerk.load({ ui });
