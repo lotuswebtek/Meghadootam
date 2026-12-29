@@ -102,7 +102,7 @@ async function boot() {
   setClerkAppNavigate((to, replace) => {
     const path = to.split("?")[0]?.split("#")[0] || "/";
     const nextPage = pageFromPath(path);
-    const samePage = nextPage === state.publicPage;
+    const samePage = nextPage === state.publicPage && isMemberPath(path) === isMemberPath();
     state.publicPage = nextPage;
     if (replace) history.replaceState({}, "", to);
     else history.pushState({}, "", to);
@@ -129,9 +129,17 @@ async function boot() {
   state.clerkSignedIn = Boolean(client?.user);
   if (client?.user) {
     await openMemberSession();
-    if (state.publicPage === "safety") state.tab = "safety";
   }
   render();
+}
+
+function isMemberPath(pathname = window.location.pathname) {
+  const path = pathname.replace(/\/$/, "") || "/";
+  return path === "/hub" || path.startsWith("/hub/");
+}
+
+function openMemberPath() {
+  if (!isMemberPath()) history.pushState({}, "", "/hub");
 }
 
 function memberChrome(): MemberChrome | null {
@@ -190,12 +198,13 @@ async function loadNotifications() {
 
 async function enterCommunity(tab: Tab) {
   if (!state.user) await openMemberSession();
+  state.tab = tab;
+  state.notice = "";
+  openMemberPath();
   if (!state.user) {
     render();
     return;
   }
-  state.tab = tab;
-  state.notice = "";
   if (tab === "safety") {
     try {
       state.user = await api.me();
@@ -213,7 +222,6 @@ async function enterCommunity(tab: Tab) {
   if (tab === "profile") {
     state.badges = await api.badges().catch(() => []);
   }
-  history.pushState({}, "", "/");
   render();
 }
 
@@ -280,6 +288,19 @@ function render() {
   applyTheme();
   const keepClerkBox = clerkBoxMounted();
   if (!keepClerkBox) unmountClerkAuth();
+  if (!isMemberPath()) {
+    if (!keepClerkBox) {
+      app.innerHTML = publicSiteView(
+        state.publicPage,
+        clerkConfigured() && clerkIsReady(),
+        state.notice,
+        state.error,
+        memberChrome(),
+      );
+      bindPublic();
+    }
+    return;
+  }
   if (!state.user) {
     if (state.clerkSignedIn || clerk?.user) {
       app.innerHTML = `
@@ -297,16 +318,10 @@ function render() {
       });
       return;
     }
-    if (!keepClerkBox) {
-      app.innerHTML = publicSiteView(
-        state.publicPage,
-        clerkConfigured() && clerkIsReady(),
-        state.notice,
-        state.error,
-        memberChrome(),
-      );
-      bindPublic();
-    }
+    state.publicPage = "signin";
+    history.replaceState({}, "", "/sign-in");
+    app.innerHTML = publicSiteView("signin", clerkConfigured() && clerkIsReady(), state.notice, state.error, null);
+    bindPublic();
     return;
   }
   if (!state.user.onboardingComplete) {
@@ -378,10 +393,10 @@ function shellView() {
   return `
     <div class="shell">
       <header class="member-header">
-        <div class="brand">
+        <button class="brand brand-btn" id="memberHome" type="button">
           <strong>Meghadootam</strong>
           <span>Powered by Smart Meetup</span>
-        </div>
+        </button>
         <nav class="member-topnav">${navButtons()}</nav>
         <div class="header-actions">
           <button class="ghost-btn notice-btn" id="noticeBtn" type="button" aria-label="Notifications">
@@ -670,7 +685,10 @@ function bindPublic() {
     document.querySelector<HTMLButtonElement>("#clerkSignedInOut")?.addEventListener("click", async () => {
       await signOutMember();
     });
-    void openMemberSession().then(() => render());
+    void openMemberSession().then(() => {
+      openMemberPath();
+      render();
+    });
     return;
   }
 
@@ -722,8 +740,9 @@ function bindPublic() {
       }
       if (state.user) return;
       await openMemberSession();
-      if (state.publicPage === "safety" || state.publicPage === "signin" || state.publicPage === "signup") {
-        state.tab = state.publicPage === "safety" ? "safety" : "home";
+      if (state.publicPage === "signin" || state.publicPage === "signup") {
+        state.tab = "home";
+        openMemberPath();
       }
       render();
     });
@@ -766,6 +785,7 @@ function bindOnboarding() {
       });
       await loadFeed();
       await openCommunitySession();
+      openMemberPath();
       render();
     } catch (error) {
       state.error = error instanceof Error ? error.message : "Could not save profile.";
@@ -886,6 +906,9 @@ function bindShell() {
         render();
       }
     };
+  });
+  document.querySelector<HTMLButtonElement>("#memberHome")?.addEventListener("click", () => {
+    goPublic("home");
   });
   document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", toggleTheme);
   document.querySelector<HTMLButtonElement>("#themeToggleSide")?.addEventListener("click", toggleTheme);
