@@ -71,6 +71,12 @@ function header(page: PublicPage, member: MemberChrome | null) {
     ["contact", "Contact"],
   ];
   const signedIn = Boolean(member?.signedIn);
+  const pageLinks = links
+    .map(
+      ([id, label]) =>
+        `<a href="${pathForPage(id)}" data-page="${id}" class="${page === id ? "active" : ""}">${label}</a>`,
+    )
+    .join("");
   return `
     <header class="site-header ${signedIn ? "signed-in" : ""}">
       <a class="logo" href="/" data-page="home">
@@ -80,7 +86,13 @@ function header(page: PublicPage, member: MemberChrome | null) {
           <small>Powered by Smart Meetup</small>
         </span>
       </a>
+      ${signedIn ? `<nav class="site-links">${pageLinks}</nav>` : ""}
       <div class="header-actions">
+        ${
+          signedIn
+            ? `<button class="ghost-btn desktop-hub" data-community="home" type="button">Cloud Hub</button>`
+            : ""
+        }
         ${
           signedIn && member
             ? `<button class="avatar-btn" id="memberAvatar" type="button" aria-label="Open profile">${avatarMarkup(member)}</button>`
@@ -89,12 +101,7 @@ function header(page: PublicPage, member: MemberChrome | null) {
         ${hamburgerButton()}
       </div>
       <nav class="site-nav" id="siteNav">
-        ${links
-          .map(
-            ([id, label]) =>
-              `<a href="${pathForPage(id)}" data-page="${id}" class="${page === id ? "active" : ""}">${label}</a>`,
-          )
-          .join("")}
+        ${pageLinks}
         ${
           signedIn
             ? `<button class="ghost-btn" data-community="home" type="button">Cloud Hub</button>

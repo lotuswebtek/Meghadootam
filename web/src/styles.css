@@ -176,7 +176,19 @@ dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
   gap: 16px; padding: 18px 28px; backdrop-filter: blur(18px); background: color-mix(in srgb, var(--bg) 72%, transparent);
   border-bottom: 1px solid var(--line);
 }
-.logo { display: flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+.logo { display: flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; flex: 0 0 auto; }
+.site-links { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.site-links a { color: var(--muted); text-decoration: none; padding: 8px 10px; border-radius: 999px; }
+.site-links a.active, .site-links a:hover { color: var(--ink); background: var(--chip); }
+.site-header.signed-in .hamburger { display: grid; }
+.site-header.signed-in .site-nav { display: none; position: absolute; top: 72px; right: 16px; min-width: 240px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: var(--shadow); }
+.site-header.signed-in .site-nav.open { display: grid; gap: 8px; }
+.site-header.signed-in .site-nav a, .site-header.signed-in .site-nav button { width: 100%; justify-content: flex-start; text-align: left; }
+.desktop-hub { white-space: nowrap; }
+@media (min-width: 861px) {
+  .site-header.signed-in .site-nav a[data-page],
+  .site-header.signed-in .site-nav [data-community="home"] { display: none; }
+}
 .logo small { display: block; color: var(--muted); font-size: 12px; }
 .logo-cloud {
   width: 42px; height: 28px; border-radius: 999px; background: white; position: relative;
@@ -315,8 +327,10 @@ dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
   }
   .tabbar .nav-btn { flex-direction: column; gap: 2px; font-size: 11px; justify-content: center; }
   .menu-btn, .hamburger { display: grid; }
+  .site-links, .desktop-hub { display: none; }
   .site-nav { display: none; position: absolute; top: 72px; right: 16px; left: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: var(--shadow); }
   .site-nav.open { display: grid; }
+  .site-header.signed-in .site-nav { left: 16px; right: 16px; }
   .member-header { padding: 14px 16px; }
   .member-topnav { display: flex; width: 100%; order: 3; overflow-x: auto; padding-bottom: 4px; }
   .member-topnav .nav-btn { flex: 0 0 auto; }
