@@ -14,9 +14,7 @@ const reportSchema = z.object({
   emergency: z.boolean().optional(),
 });
 
-safetyRouter.post("/blocks/:userId", requireAuth, async (req, res) => {
-  const blockerId = (req as AuthedRequest).userId;
-  const blockedId = req.params.userId;
+async function blockUser(blockerId: string, blockedId: string, res: import("express").Response) {
   if (blockerId === blockedId) {
     res.status(400).json({ error: "You cannot block yourself." });
     return;
@@ -33,7 +31,7 @@ safetyRouter.post("/blocks/:userId", requireAuth, async (req, res) => {
   });
   await endConnectionsBetween(blockerId, blockedId);
   res.status(201).json({ ok: true });
-});
+}
 
 safetyRouter.post("/blocks/handle/:handle", requireAuth, async (req, res) => {
   const target = await prisma.user.findUnique({ where: { displayHandle: req.params.handle.toLowerCase() } });
@@ -41,19 +39,11 @@ safetyRouter.post("/blocks/handle/:handle", requireAuth, async (req, res) => {
     res.status(404).json({ error: "Member not found." });
     return;
   }
-  req.params.userId = target.id;
-  const blockerId = (req as AuthedRequest).userId;
-  if (blockerId === target.id) {
-    res.status(400).json({ error: "You cannot block yourself." });
-    return;
-  }
-  await prisma.block.upsert({
-    where: { blockerId_blockedId: { blockerId, blockedId: target.id } },
-    update: {},
-    create: { blockerId, blockedId: target.id },
-  });
-  await endConnectionsBetween(blockerId, target.id);
-  res.status(201).json({ ok: true });
+  await blockUser((req as AuthedRequest).userId, target.id, res);
+});
+
+safetyRouter.post("/blocks/:userId", requireAuth, async (req, res) => {
+  await blockUser((req as AuthedRequest).userId, req.params.userId, res);
 });
 
 safetyRouter.get("/blocks", requireAuth, async (req, res) => {
@@ -134,6 +124,19 @@ safetyRouter.get("/admin/reports", requireAdmin, async (_req, res) => {
 safetyRouter.post("/admin/users/:id/suspend", requireAdmin, async (req, res) => {
   const user = await prisma.user.update({
     where: { id: req.params.id },
+    data: { suspendedAt: new Date() },
+  });
+  res.json({ ok: true, handle: user.displayHandle });
+});
+
+safetyRouter.post("/admin/handles/:handle/suspend", requireAdmin, async (req, res) => {
+  const existing = await prisma.user.findUnique({ where: { displayHandle: req.params.handle.toLowerCase() } });
+  if (!existing) {
+    res.status(404).json({ error: "Member not found." });
+    return;
+  }
+  const user = await prisma.user.update({
+    where: { id: existing.id },
     data: { suspendedAt: new Date() },
   });
   res.json({ ok: true, handle: user.displayHandle });

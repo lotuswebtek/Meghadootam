@@ -28,6 +28,7 @@ loungesRouter.get("/lounges", requireAuth, async (req, res) => {
     orderBy: { lounge: { createdAt: "desc" } },
   });
 
+  const blocked = await blockedUserIds(userId);
   res.json(
     memberships.map(({ lounge }) => ({
       id: lounge.id,
@@ -37,7 +38,9 @@ loungesRouter.get("/lounges", requireAuth, async (req, res) => {
       scheduledFor: lounge.note.scheduledFor,
       videoLink: lounge.videoLink,
       createdAt: lounge.createdAt,
-      members: lounge.members.map((member) => toPublicUserDto(member.user)),
+      members: lounge.members
+        .filter((member) => member.userId === userId || !blocked.has(member.userId))
+        .map((member) => toPublicUserDto(member.user)),
     })),
   );
 });
@@ -54,6 +57,7 @@ loungesRouter.get("/lounges/:id", requireAuth, async (req, res) => {
     return;
   }
 
+  const blocked = await blockedUserIds(userId);
   res.json({
     id: lounge.id,
     title: lounge.note.title,
@@ -62,7 +66,9 @@ loungesRouter.get("/lounges/:id", requireAuth, async (req, res) => {
     scheduledFor: lounge.note.scheduledFor,
     videoLink: lounge.videoLink,
     createdAt: lounge.createdAt,
-    members: lounge.members.map((member) => toPublicUserDto(member.user)),
+    members: lounge.members
+      .filter((member) => member.userId === userId || !blocked.has(member.userId))
+      .map((member) => toPublicUserDto(member.user)),
   });
 });
 

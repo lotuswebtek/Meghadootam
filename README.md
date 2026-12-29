@@ -32,6 +32,7 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 4: Cloud Notes, 3 men + 3 women join rules, tests
 - Prompt 5: 24-hour Cloud Note dissolution, private dissolve notices, VideoProvider stub
 - Prompt 6: group lounges, masked chat, mutual direct connections
+- Prompt 7: Persona or sandbox verification, block, report, privacy toggles, admin reports
 - Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
 
 ## Hosting
@@ -60,3 +61,13 @@ npm run dissolve
 The command prints a JSON summary. Run it a second time: already dissolved notes stay dissolved, and the second run reports `dissolved: 0` if nothing new expired.
 
 On Railway, add the `/jobs` service as a cron with schedule `*/15 * * * *` and the same `DATABASE_URL`.
+
+## Persona verification
+
+1. Create a Persona account and open the sandbox environment.
+2. Create an inquiry template that collects government ID and city.
+3. Copy the API key, template ID, and webhook secret into Railway: `PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`, `PERSONA_WEBHOOK_SECRET`.
+4. Add a webhook to `https://meghadootam-production.up.railway.app/webhooks/persona` for inquiry approved, declined, failed, and expired events.
+5. Until those keys are set, signed-in members can use sandbox verification on the Safety page.
+
+Set `ADMIN_HANDLES` to the display handles that should see reports and suspend members. Turn `DEV_BYPASS_VERIFICATION` off in production when you want Cloud Notes to require a Verified Member badge.

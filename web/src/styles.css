@@ -118,6 +118,13 @@ textarea { min-height: 90px; resize: vertical; }
 .chat-form input { width: 100%; }
 dialog { border: 0; padding: 0; background: transparent; }
 dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
+.safety-stack { display: grid; gap: 16px; }
+.status-card.verified-card { border-color: color-mix(in srgb, var(--sage) 45%, var(--line)); background: color-mix(in srgb, var(--sage) 10%, var(--card)); }
+.privacy-form, .sandbox-form { margin-top: 12px; }
+.toggle-row { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.toggle-row input { width: auto; }
+.compact-action { padding: 6px 10px; font-size: 12px; }
+.member-chip .compact-action { margin-left: 4px; }
 
 .public-site { position: relative; min-height: 100vh; overflow-x: hidden; background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom) 42%, var(--bg)); }
 .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }

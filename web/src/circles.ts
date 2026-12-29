@@ -1,4 +1,5 @@
 import { api, type ChatMessage, type Connection, type Lounge, type PublicMember } from "./api";
+import { reportButton } from "./safety";
 import { chatSocket, connectChat } from "./socket";
 
 export type CirclesTab = "lounges" | "connections";
@@ -47,10 +48,10 @@ function avatarGlyph(id: string | null) {
   return glyphs[id ?? ""] ?? "मे";
 }
 
-function memberChip(member: PublicMember) {
+function memberChip(member: PublicMember, loungeId = "", ownHandle = "") {
   return `<span class="member-chip"><span class="avatar sm">${avatarGlyph(member.avatarId)}</span>${member.handle}${
     member.verified ? ` <span class="verified">Verified</span>` : ""
-  }</span>`;
+  }${member.handle === ownHandle ? "" : reportButton(member.handle, loungeId)}</span>`;
 }
 
 function meetupTimer(lounge: Lounge) {
@@ -82,9 +83,11 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
       ${
         lounge
           ? `<p class="muted">${meetupTimer(lounge)}</p>
-             <div class="member-row">${lounge.members.map(memberChip).join("")}</div>
-             <a class="note-btn compact" href="${lounge.videoLink}" target="_blank" rel="noreferrer">Join video</a>`
-          : `<p class="muted">Direct messages stay open only while both people opt in.</p>`
+             <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
+             <a class="note-btn compact" href="${lounge.videoLink}" target="_blank" rel="noreferrer">Join video</a>
+             <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report this lounge</button>`
+          : `<p class="muted">Direct messages stay open only while both people opt in.</p>
+             ${connection ? reportButton(connection.other.handle) : ""}`
       }
       <div class="chat-log" id="chatLog">
         ${
@@ -93,8 +96,9 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
                 .map(
                   (message) => `
               <article class="chat-bubble ${message.sender.handle === ownHandle ? "mine" : ""}">
-                <strong>${message.sender.handle}</strong>
+                <strong>${message.sender.handle}${message.sender.verified ? ` <span class="verified">Verified</span>` : ""}</strong>
                 <p>${escapeHtml(message.body)}</p>
+                ${message.sender.handle === ownHandle ? "" : reportButton(message.sender.handle, lounge?.id ?? "")}
               </article>`,
                 )
                 .join("")
@@ -143,10 +147,11 @@ export function circlesView(circles: CirclesState, ownHandle: string) {
                       <span class="muted">${meetupTimer(lounge)}</span>
                     </div>
                     <h3>${lounge.title}</h3>
-                    <div class="member-row">${lounge.members.map(memberChip).join("")}</div>
+                    <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
                     <div class="row">
                       <button class="note-btn" data-open-lounge="${lounge.id}" type="button">Open lounge</button>
                       <a class="ghost-btn" href="${lounge.videoLink}" target="_blank" rel="noreferrer">Join video</a>
+                      <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report lounge</button>
                     </div>
                   </article>`,
                     )
@@ -168,10 +173,11 @@ export function circlesView(circles: CirclesState, ownHandle: string) {
                       (connection) => `
                   <article class="card">
                     <div class="card-top">
-                      ${memberChip(connection.other)}
+                      ${memberChip(connection.other, "", ownHandle)}
                       <span class="pill">${connection.status === "ACCEPTED" ? "Connected" : connection.incoming ? "Wants to connect" : "Waiting"}</span>
                     </div>
                     <div class="row">
+                      ${reportButton(connection.other.handle)}
                       ${
                         connection.incoming
                           ? `<button class="note-btn" data-accept="${connection.id}" type="button">Accept</button>`

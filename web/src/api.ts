@@ -12,6 +12,11 @@ export type OwnUser = {
   verificationStatus: string;
   onboardingComplete: boolean;
   email: string | null;
+  role?: "MEMBER" | "ADMIN";
+  showNeighborhood?: boolean;
+  showPhoto?: boolean;
+  connectionPolicy?: "SHARED_LOUNGE" | "NOBODY";
+  locationLabel?: string | null;
 };
 
 export type Note = {
@@ -157,5 +162,48 @@ export const api = {
     request<{ message: ChatMessage; warning: string | null }>(`/connections/${id}/messages`, {
       method: "POST",
       body: JSON.stringify({ body }),
+    }),
+  verification: () =>
+    request<{
+      verificationStatus: string;
+      verified: boolean;
+      city: string | null;
+      personaConfigured: boolean;
+    }>("/verification"),
+  startVerification: () =>
+    request<{ mode: "sandbox" | "persona"; message?: string; inquiryId?: string; flowUrl?: string }>(
+      "/verification/start",
+      { method: "POST", body: "{}" },
+    ),
+  sandboxVerify: (city: string) =>
+    request<{ verificationStatus: string; verified: boolean; city: string | null }>("/verification/sandbox", {
+      method: "POST",
+      body: JSON.stringify({ city }),
+    }),
+  blocks: () => request<Array<{ handle: string; userId: string }>>("/blocks"),
+  blockHandle: (handle: string) =>
+    request<{ ok: boolean }>(`/blocks/handle/${encodeURIComponent(handle)}`, { method: "POST" }),
+  report: (body: {
+    targetHandle?: string;
+    loungeId?: string;
+    category: string;
+    details?: string;
+    emergency?: boolean;
+  }) => request<{ id: string; status: string }>("/reports", { method: "POST", body: JSON.stringify(body) }),
+  adminReports: () =>
+    request<
+      Array<{
+        id: string;
+        category: string;
+        details: string | null;
+        emergency: boolean;
+        status: string;
+        reporterHandle: string;
+        targetHandle: string | null;
+      }>
+    >("/admin/reports"),
+  suspendHandle: (handle: string) =>
+    request<{ ok: boolean; handle: string }>(`/admin/handles/${encodeURIComponent(handle)}/suspend`, {
+      method: "POST",
     }),
 };

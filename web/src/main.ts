@@ -10,6 +10,15 @@ import {
   loadCircles,
 } from "./circles";
 import { connectChat, disconnectChat } from "./socket";
+import {
+  bindReportDialog,
+  bindSafety,
+  emptySafety,
+  loadSafety,
+  reportButton,
+  reportDialogHtml,
+  safetyView as renderSafetyView,
+} from "./safety";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -42,6 +51,7 @@ const state = {
   notice: "",
   loading: false,
   circles: emptyCircles(),
+  safety: emptySafety(),
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -110,7 +120,12 @@ async function boot() {
 }
 
 async function loadFeed() {
-  state.notes = await api.feed();
+  try {
+    state.notes = await api.feed();
+  } catch (error) {
+    state.notes = [];
+    state.error = error instanceof Error ? error.message : "Could not load Cloud Notes.";
+  }
 }
 
 async function openCommunitySession() {
@@ -256,6 +271,7 @@ function shellView() {
       </main>
       <nav class="tabbar">${navButtons()}</nav>
     </div>
+    ${reportDialogHtml()}
     <dialog id="noteDialog">
       <form method="dialog" id="noteForm" class="panel">
         <h3>Drop a Cloud Note</h3>
@@ -304,7 +320,7 @@ function pageView() {
   if (state.tab === "home") return homeView();
   if (state.tab === "community") return communityView();
   if (state.tab === "lounges") return loungesView();
-  if (state.tab === "safety") return safetyView();
+  if (state.tab === "safety") return renderSafetyView(state.user, state.safety, state.config?.launchCities ?? []);
   return profileView();
 }
 
@@ -344,9 +360,12 @@ function noteCard(note: Note) {
       <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
       <div class="meter"><span class="men" style="width:${(note.balance.men / 3) * 100}%"></span><span class="women" style="width:${(note.balance.women / 3) * 100}%"></span></div>
       <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women · ${total}/6 joined</p>
-      <button class="${note.joined ? "ghost-btn" : "note-btn"}" data-join="${note.id}" data-joined="${note.joined}">
-        ${note.joined ? "Leave this cloud" : "Join this cloud"}
-      </button>
+      <div class="row">
+        <button class="${note.joined ? "ghost-btn" : "note-btn"}" data-join="${note.id}" data-joined="${note.joined}">
+          ${note.joined ? "Leave this cloud" : "Join this cloud"}
+        </button>
+        ${note.author.handle === state.user?.handle ? "" : reportButton(note.author.handle)}
+      </div>
     </article>
   `;
 }
@@ -359,11 +378,12 @@ function communityView() {
           (note) => `
         <article class="card">
           <div class="card-top">
-            <span class="pill">Host · ${note.author.handle}</span>
+            <span class="pill">Host · ${note.author.handle} ${note.author.verified ? `<span class="verified">Verified</span>` : ""}</span>
             <span class="pill">${note.mode === "ONLINE" ? "Online" : note.city}</span>
           </div>
           <h3>${note.title}</h3>
           <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women</p>
+          ${note.author.handle === state.user?.handle ? "" : reportButton(note.author.handle)}
         </article>`,
         )
         .join("")}
@@ -375,31 +395,25 @@ function loungesView() {
   return circlesView(state.circles, state.user?.handle ?? "");
 }
 
-function safetyView() {
-  return `
-    <article class="card">
-      <p class="eyebrow">Verified Member</p>
-      <h3>${state.user?.verified ? "Identity confirmed" : "Verification comes next"}</h3>
-      <p class="muted">Raw ID documents are never stored or shown. Local development can browse notes while verification is being wired.</p>
-      <span class="verified">${state.user?.verified ? "Forest Sage · Verified" : "Not verified yet"}</span>
-    </article>
-    <button class="note-btn" type="button">Emergency block & report</button>
-  `;
-}
-
 function profileView() {
   const avatar = avatarFor(state.user?.avatarId ?? null);
+  const location = state.user?.locationLabel ?? `${state.user?.city ?? "City hidden"} · Within 5 km`;
   return `
     <article class="card profile-head">
-      <div class="avatar lg" style="background:${avatar.color}">${avatar.glyph}</div>
+      ${state.user?.showPhoto === false ? "" : `<div class="avatar lg" style="background:${avatar.color}">${avatar.glyph}</div>`}
       <div>
         <h3>${state.user?.handle}</h3>
-        <p class="muted">${state.user?.city ?? "City hidden"} · Within 5 km</p>
+        <p class="muted">${location}</p>
         ${state.user?.verified ? `<span class="verified">Verified Member</span>` : ""}
       </div>
     </article>
     <p class="eyebrow">Interest matrix</p>
     <div class="chip-row wrap">${(state.user?.interestTags ?? []).map((tag) => `<span class="chip active">${tag}</span>`).join("")}</div>
+    <article class="card">
+      <p class="eyebrow">Privacy</p>
+      <p class="muted">Neighborhood ${state.user?.showNeighborhood ? "is visible" : "stays hidden"}. Avatar ${state.user?.showPhoto === false ? "is hidden" : "is visible"}. Direct connection requests: ${state.user?.connectionPolicy === "NOBODY" ? "nobody" : "shared lounge only"}.</p>
+      <button class="ghost-btn" data-tab="safety" type="button">Open Safety & Verification</button>
+    </article>
     <button class="ghost-btn" id="signOut" type="button">Sign out</button>
   `;
 }
@@ -564,6 +578,14 @@ function bindShell() {
           state.error = error instanceof Error ? error.message : "Could not open Circles.";
         }
       }
+      if (state.tab === "safety") {
+        try {
+          state.user = await api.me();
+          await loadSafety(state.safety);
+        } catch (error) {
+          state.error = error instanceof Error ? error.message : "Could not open Safety.";
+        }
+      }
       render();
     };
   });
@@ -577,6 +599,40 @@ function bindShell() {
       },
     );
   }
+  if (state.tab === "safety") {
+    bindSafety(
+      state.safety,
+      () => render(),
+      (message) => {
+        state.notice = message;
+        state.error = "";
+      },
+      (message) => {
+        state.error = message;
+        state.notice = "";
+      },
+      async () => {
+        state.user = await api.me();
+      },
+    );
+  }
+  bindReportDialog(
+    (message) => {
+      state.notice = message;
+      state.error = "";
+      render();
+    },
+    (message) => {
+      state.error = message;
+      state.notice = "";
+      render();
+    },
+    async () => {
+      await loadFeed();
+      await loadCircles(state.circles).catch(() => undefined);
+      if (state.tab === "safety") await loadSafety(state.safety).catch(() => undefined);
+    },
+  );
   document.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((button) => {
     button.onclick = () => {
       state.filter = button.dataset.filter ?? "All";

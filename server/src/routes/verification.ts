@@ -1,11 +1,23 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { loadInstanceConfig } from "../config.js";
 import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
+import { signatureMatches } from "../privacy/personaSignature.js";
+
+export { signatureMatches };
 
 export const verificationRouter = Router();
+
+verificationRouter.get("/verification", requireAuth, async (req, res) => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: (req as AuthedRequest).userId } });
+  res.json({
+    verificationStatus: user.verificationStatus,
+    verified: user.verificationStatus === "VERIFIED",
+    city: user.verifiedCity ?? user.city,
+    personaConfigured: Boolean(process.env.PERSONA_API_KEY && process.env.PERSONA_TEMPLATE_ID),
+  });
+});
 
 verificationRouter.post("/verification/start", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
@@ -87,21 +99,6 @@ verificationRouter.post("/verification/sandbox", requireAuth, async (req, res) =
   });
   res.json({ verificationStatus: user.verificationStatus, verified: true, city: user.city });
 });
-
-function signatureMatches(rawBody: Buffer, header: string | undefined, secret: string) {
-  if (!header) return false;
-  const digest = createHmac("sha256", secret).update(rawBody).digest("hex");
-  const candidates = header.split(",").map((part) => part.trim().replace(/^v1=/, "").replace(/^sha256=/, ""));
-  return candidates.some((candidate) => {
-    try {
-      const a = Buffer.from(candidate);
-      const b = Buffer.from(digest);
-      return a.length === b.length && timingSafeEqual(a, b);
-    } catch {
-      return false;
-    }
-  });
-}
 
 export async function personaWebhook(req: Request, res: Response) {
   const secret = process.env.PERSONA_WEBHOOK_SECRET;
