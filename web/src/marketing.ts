@@ -418,14 +418,16 @@ export function bindPublicChrome(
   onCommunity?: (tab: "home" | "safety" | "profile") => void,
   onSignOut?: () => void,
 ) {
-  document.querySelectorAll<HTMLAnchorElement>("[data-page]").forEach((link) => {
+  document.querySelectorAll<HTMLAnchorElement>("a[data-page]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       onNavigate(pageFromLink(link));
     });
   });
   document.querySelectorAll<HTMLButtonElement>("[data-community]").forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       const tab = button.dataset.community;
       if (tab === "home" || tab === "safety" || tab === "profile") onCommunity?.(tab);
     });

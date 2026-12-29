@@ -17,6 +17,10 @@ export type OwnUser = {
   showPhoto?: boolean;
   connectionPolicy?: "SHARED_LOUNGE" | "NOBODY";
   locationLabel?: string | null;
+  notifyJoins?: boolean;
+  notifyLounge?: boolean;
+  notifyConnections?: boolean;
+  notifyReminders?: boolean;
 };
 
 export type Note = {
@@ -28,9 +32,30 @@ export type Note = {
   city: string | null;
   status: string;
   expiresAt: string;
+  scheduledFor?: string | null;
+  isHostedEvent?: boolean;
+  hostLabel?: string | null;
+  venueArea?: string | null;
+  exactVenue?: string | null;
   author: { handle: string; verified: boolean; city: string | null };
   balance: { men: number; women: number; menQuota: number; womenQuota: number };
   joined: boolean;
+};
+
+export type Badge = {
+  id: string;
+  title: string;
+  mode: "ONLINE" | "IN_PERSON";
+  city: string | null;
+  filledAt: string;
+};
+
+export type AppNotification = {
+  id: string;
+  kind: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
 };
 
 export type InstanceConfig = {
@@ -206,4 +231,9 @@ export const api = {
     request<{ ok: boolean; handle: string }>(`/admin/handles/${encodeURIComponent(handle)}/suspend`, {
       method: "POST",
     }),
+  events: (query = "") => request<Note[]>(`/events${query}`),
+  badges: () => request<Badge[]>("/me/badges"),
+  notifications: () => request<AppNotification[]>("/notifications"),
+  readNotification: (id: string) => request<{ ok: boolean }>(`/notifications/${id}/read`, { method: "POST" }),
+  deleteMe: () => request<{ ok: boolean }>("/me", { method: "DELETE" }),
 };

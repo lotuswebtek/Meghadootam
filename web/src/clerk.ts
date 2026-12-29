@@ -101,5 +101,11 @@ export async function loadClerk() {
 
 export async function clerkToken() {
   const client = await loadClerk();
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const token = await client?.session?.getToken();
+    if (token) return token;
+    if (!client?.user) return null;
+    await new Promise((resolve) => window.setTimeout(resolve, 250));
+  }
   return client?.session?.getToken() ?? null;
 }

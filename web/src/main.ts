@@ -1,5 +1,14 @@
 import "./styles.css";
-import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
+import {
+  api,
+  setToken,
+  setTokenProvider,
+  type AppNotification,
+  type Badge,
+  type InstanceConfig,
+  type Note,
+  type OwnUser,
+} from "./api";
 import { clerk, clerkConfigured, clerkIsReady, clerkToken, loadClerk, setClerkAppNavigate } from "./clerk";
 import {
   avatarMarkup,
@@ -27,6 +36,7 @@ import {
   reportDialogHtml,
   safetyView as renderSafetyView,
 } from "./safety";
+import { emptyEvents, eventDialogHtml, eventsView, type EventsState } from "./events";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -61,6 +71,10 @@ const state = {
   circles: emptyCircles(),
   safety: emptySafety(),
   clerkSignedIn: false,
+  events: emptyEvents(),
+  badges: [] as Badge[],
+  notifications: [] as AppNotification[],
+  showNotifications: false,
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -133,8 +147,10 @@ function memberChrome(): MemberChrome | null {
 }
 
 async function openMemberSession() {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     try {
+      const token = await clerkToken();
+      if (!token) throw new Error("Waiting for your sign-in session.");
       const session = await api.session();
       state.user = session.user;
       state.clerkSignedIn = true;
@@ -142,8 +158,13 @@ async function openMemberSession() {
       if (state.user.onboardingComplete) {
         await loadFeed();
         await openCommunitySession();
+        await loadEvents();
+        await loadNotifications();
         if (state.tab === "safety") {
           await loadSafety(state.safety).catch(() => undefined);
+        }
+        if (state.tab === "profile") {
+          state.badges = await api.badges().catch(() => []);
         }
       }
       return;
@@ -152,6 +173,19 @@ async function openMemberSession() {
       await new Promise((resolve) => window.setTimeout(resolve, 400));
     }
   }
+}
+
+async function loadEvents() {
+  const params = new URLSearchParams();
+  if (state.events.mode !== "ALL") params.set("mode", state.events.mode);
+  if (state.events.tag !== "All") params.set("tag", state.events.tag);
+  if (state.events.date) params.set("date", state.events.date);
+  const query = params.toString() ? `?${params.toString()}` : "";
+  state.events.items = await api.events(query);
+}
+
+async function loadNotifications() {
+  state.notifications = await api.notifications().catch(() => []);
 }
 
 async function enterCommunity(tab: Tab) {
@@ -172,6 +206,12 @@ async function enterCommunity(tab: Tab) {
   }
   if (tab === "lounges") {
     await loadCircles(state.circles).catch(() => undefined);
+  }
+  if (tab === "community") {
+    await loadEvents().catch(() => undefined);
+  }
+  if (tab === "profile") {
+    state.badges = await api.badges().catch(() => []);
   }
   history.pushState({}, "", "/");
   render();
@@ -241,6 +281,22 @@ function render() {
   const keepClerkBox = clerkBoxMounted();
   if (!keepClerkBox) unmountClerkAuth();
   if (!state.user) {
+    if (state.clerkSignedIn || clerk?.user) {
+      app.innerHTML = `
+        <div class="onboard">
+          <p class="eyebrow">Signed in</p>
+          <h1>Opening your community…</h1>
+          <p class="lede">Cloud Hub, events, lounges, verification, and your profile are inside the member app.</p>
+          ${state.error ? `<p class="error">${state.error}</p>` : ""}
+          <button class="note-btn" id="retrySession" type="button">Open Cloud Hub</button>
+        </div>
+      `;
+      document.querySelector<HTMLButtonElement>("#retrySession")?.addEventListener("click", async () => {
+        await openMemberSession();
+        render();
+      });
+      return;
+    }
     if (!keepClerkBox) {
       app.innerHTML = publicSiteView(
         state.publicPage,
@@ -326,7 +382,11 @@ function shellView() {
           <strong>Meghadootam</strong>
           <span>Powered by Smart Meetup</span>
         </div>
+        <nav class="member-topnav">${navButtons()}</nav>
         <div class="header-actions">
+          <button class="ghost-btn notice-btn" id="noticeBtn" type="button" aria-label="Notifications">
+            Notes${state.notifications.some((item) => !item.readAt) ? `<span class="dot"></span>` : ""}
+          </button>
           <button class="avatar-btn" data-tab="profile" type="button" aria-label="Open profile">${avatarMarkup(
             memberChrome() ?? {
               signedIn: true,
@@ -363,11 +423,31 @@ function shellView() {
         </header>
         ${state.notice ? `<p class="notice">${state.notice}</p>` : ""}
         ${state.error ? `<p class="error">${state.error}</p>` : ""}
+        ${
+          state.showNotifications
+            ? `<article class="card">
+                <p class="eyebrow">Notifications</p>
+                ${
+                  state.notifications.length
+                    ? state.notifications
+                        .map(
+                          (item) => `
+                      <p class="${item.readAt ? "muted" : ""}">${item.body}
+                        ${item.readAt ? "" : `<button class="ghost-btn" data-read="${item.id}" type="button">Mark read</button>`}
+                      </p>`,
+                        )
+                        .join("")
+                    : `<p class="muted">No notifications yet.</p>`
+                }
+              </article>`
+            : ""
+        }
         ${pageView()}
       </main>
       <nav class="tabbar">${navButtons()}</nav>
     </div>
     ${reportDialogHtml()}
+    ${eventDialogHtml(state.config)}
     <dialog id="noteDialog">
       <form method="dialog" id="noteForm" class="panel">
         <h3>Drop a Cloud Note</h3>
@@ -414,7 +494,7 @@ function navButtons() {
 
 function pageView() {
   if (state.tab === "home") return homeView();
-  if (state.tab === "community") return communityView();
+  if (state.tab === "community") return eventsView(state.events, state.config, state.user?.handle ?? "");
   if (state.tab === "lounges") return loungesView();
   if (state.tab === "safety") return renderSafetyView(state.user, state.safety, state.config?.launchCities ?? []);
   return profileView();
@@ -466,27 +546,6 @@ function noteCard(note: Note) {
   `;
 }
 
-function communityView() {
-  return `
-    <div class="feed">
-      ${state.notes
-        .map(
-          (note) => `
-        <article class="card">
-          <div class="card-top">
-            <span class="pill">Host · ${note.author.handle} ${note.author.verified ? `<span class="verified">Verified</span>` : ""}</span>
-            <span class="pill">${note.mode === "ONLINE" ? "Online" : note.city}</span>
-          </div>
-          <h3>${note.title}</h3>
-          <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women</p>
-          ${note.author.handle === state.user?.handle ? "" : reportButton(note.author.handle)}
-        </article>`,
-        )
-        .join("")}
-    </div>
-  `;
-}
-
 function loungesView() {
   return circlesView(state.circles, state.user?.handle ?? "");
 }
@@ -496,21 +555,80 @@ function profileView() {
   const location = state.user?.locationLabel ?? `${state.user?.city ?? "City hidden"} · Within 5 km`;
   return `
     <article class="card profile-head">
-      ${state.user?.showPhoto === false ? "" : `<div class="avatar lg" style="background:${avatar.color}">${avatar.glyph}</div>`}
+      ${state.user?.showPhoto === false ? "" : `<div class="avatar lg round" style="background:${avatar.color}">${avatar.glyph}</div>`}
       <div>
         <h3>${state.user?.handle}</h3>
         <p class="muted">${location}</p>
-        ${state.user?.verified ? `<span class="verified">Verified Member</span>` : ""}
+        ${state.user?.verified ? `<span class="verified">Verified Member</span>` : `<span class="muted">Not verified yet</span>`}
       </div>
     </article>
-    <p class="eyebrow">Interest matrix</p>
-    <div class="chip-row wrap">${(state.user?.interestTags ?? []).map((tag) => `<span class="chip active">${tag}</span>`).join("")}</div>
+    <form id="profileForm" class="panel">
+      <label>Display handle<input name="displayHandle" minlength="3" maxlength="24" value="${state.user?.handle ?? ""}" /></label>
+      <label>City
+        <select name="city">
+          ${(state.config?.launchCities ?? [])
+            .map((city) => `<option value="${city}" ${city === state.user?.city ? "selected" : ""}>${city}</option>`)
+            .join("")}
+        </select>
+      </label>
+      <label>Neighborhood<input name="neighborhood" maxlength="60" value="${state.user?.neighborhood ?? ""}" /></label>
+      <fieldset>
+        <legend>Avatar</legend>
+        <div class="avatar-grid">
+          ${AVATARS.map(
+            (item) => `
+            <label class="avatar-pick">
+              <input type="radio" name="avatarId" value="${item.id}" ${item.id === state.user?.avatarId ? "checked" : ""} />
+              <span class="avatar" style="background:${item.color}">${item.glyph}</span>
+            </label>`,
+          ).join("")}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Interest matrix</legend>
+        <div class="chip-row wrap">
+          ${(state.config?.interestTags ?? [])
+            .map(
+              (tag) =>
+                `<label class="chip ${state.user?.interestTags.includes(tag) ? "active" : ""}"><input type="checkbox" name="tags" value="${tag}" ${
+                  state.user?.interestTags.includes(tag) ? "checked" : ""
+                } /> ${tag}</label>`,
+            )
+            .join("")}
+        </div>
+      </fieldset>
+      <label class="toggle-row"><input type="checkbox" name="notifyJoins" ${state.user?.notifyJoins !== false ? "checked" : ""} /> Joins on my notes</label>
+      <label class="toggle-row"><input type="checkbox" name="notifyLounge" ${state.user?.notifyLounge !== false ? "checked" : ""} /> Lounge messages</label>
+      <label class="toggle-row"><input type="checkbox" name="notifyConnections" ${state.user?.notifyConnections !== false ? "checked" : ""} /> Connection requests</label>
+      <label class="toggle-row"><input type="checkbox" name="notifyReminders" ${state.user?.notifyReminders !== false ? "checked" : ""} /> Meetup reminders</label>
+      <button class="primary-btn" type="submit">Save profile</button>
+    </form>
+    <p class="eyebrow">Badge wall</p>
+    <div class="badge-wall">
+      ${
+        state.badges.length
+          ? state.badges
+              .map(
+                (badge) => `
+            <article class="card">
+              <p class="eyebrow">${badge.mode === "ONLINE" ? "Online" : badge.city ?? "In person"}</p>
+              <h3>${badge.title}</h3>
+              <p class="muted">Filled lounge</p>
+            </article>`,
+              )
+              .join("")
+          : `<div class="empty">Badges appear here after a lounge fills. Dissolved notes never leave a public record.</div>`
+      }
+    </div>
     <article class="card">
       <p class="eyebrow">Privacy</p>
-      <p class="muted">Neighborhood ${state.user?.showNeighborhood ? "is visible" : "stays hidden"}. Avatar ${state.user?.showPhoto === false ? "is hidden" : "is visible"}. Direct connection requests: ${state.user?.connectionPolicy === "NOBODY" ? "nobody" : "shared lounge only"}.</p>
+      <p class="muted">Neighborhood ${state.user?.showNeighborhood ? "is visible" : "stays hidden"}. Avatar ${state.user?.showPhoto === false ? "is hidden" : "is visible"}.</p>
       <button class="ghost-btn" data-tab="safety" type="button">Open Safety & Verification</button>
     </article>
-    <button class="ghost-btn" id="signOut" type="button">Sign out</button>
+    <div class="row">
+      <button class="ghost-btn" id="signOut" type="button">Sign out</button>
+      <button class="ghost-btn" id="deleteAccount" type="button">Delete account</button>
+    </div>
   `;
 }
 
@@ -680,6 +798,21 @@ function bindShell() {
           state.error = error instanceof Error ? error.message : "Could not open Safety.";
         }
       }
+      if (state.tab === "community") {
+        try {
+          await loadEvents();
+        } catch (error) {
+          state.error = error instanceof Error ? error.message : "Could not open Events.";
+        }
+      }
+      if (state.tab === "profile") {
+        try {
+          state.user = await api.me();
+          state.badges = await api.badges();
+        } catch (error) {
+          state.error = error instanceof Error ? error.message : "Could not open Profile.";
+        }
+      }
       render();
     };
   });
@@ -745,6 +878,7 @@ function bindShell() {
           }
         }
         await loadFeed();
+        if (state.tab === "community") await loadEvents().catch(() => undefined);
         state.error = "";
         render();
       } catch (error) {
@@ -757,6 +891,108 @@ function bindShell() {
   document.querySelector<HTMLButtonElement>("#themeToggleSide")?.addEventListener("click", toggleTheme);
   document.querySelector<HTMLButtonElement>("#memberMenuBtn")?.addEventListener("click", () => {
     document.querySelector("#memberMenu")?.classList.toggle("open");
+  });
+  document.querySelector<HTMLButtonElement>("#noticeBtn")?.addEventListener("click", async () => {
+    state.showNotifications = !state.showNotifications;
+    if (state.showNotifications) await loadNotifications();
+    render();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-read]").forEach((button) => {
+    button.onclick = async () => {
+      await api.readNotification(button.dataset.read!);
+      await loadNotifications();
+      render();
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-event-view]").forEach((button) => {
+    button.onclick = () => {
+      state.events.view = button.dataset.eventView as "list" | "map";
+      render();
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-event-mode]").forEach((button) => {
+    button.onclick = async () => {
+      state.events.mode = button.dataset.eventMode as EventsState["mode"];
+      await loadEvents().catch(() => undefined);
+      render();
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-event-tag]").forEach((button) => {
+    button.onclick = async () => {
+      state.events.tag = button.dataset.eventTag ?? "All";
+      await loadEvents().catch(() => undefined);
+      render();
+    };
+  });
+  document.querySelector<HTMLInputElement>("#eventDate")?.addEventListener("change", async (event) => {
+    state.events.date = (event.currentTarget as HTMLInputElement).value;
+    await loadEvents().catch(() => undefined);
+    render();
+  });
+  document.querySelector<HTMLButtonElement>("#hostEvent")?.addEventListener("click", () => {
+    document.querySelector<HTMLDialogElement>("#eventDialog")?.showModal();
+  });
+  document.querySelector<HTMLFormElement>("#eventForm")?.addEventListener("submit", async (event) => {
+    const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value !== "submit") return;
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    try {
+      await api.createNote({
+        title: String(data.get("title")),
+        description: String(data.get("description")),
+        mode: String(data.get("mode")),
+        interestTags: data.getAll("tags").map(String),
+        scheduledFor: String(data.get("scheduledFor")),
+        venueArea: String(data.get("venueArea") ?? ""),
+        exactVenue: String(data.get("exactVenue") ?? ""),
+        isHostedEvent: true,
+      });
+      document.querySelector<HTMLDialogElement>("#eventDialog")?.close();
+      await loadEvents();
+      await loadFeed();
+      state.tab = "community";
+      state.notice = "Your event is open. The lounge appears when 3 men and 3 women join.";
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not host that event.";
+      render();
+    }
+  });
+  document.querySelector<HTMLFormElement>("#profileForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    try {
+      state.user = await api.updateMe({
+        displayHandle: String(data.get("displayHandle")).toLowerCase(),
+        city: String(data.get("city")),
+        neighborhood: String(data.get("neighborhood") ?? "").trim() || null,
+        avatarId: String(data.get("avatarId") ?? state.user?.avatarId ?? "megha"),
+        interestTags: data.getAll("tags").map(String),
+        notifyJoins: data.get("notifyJoins") === "on",
+        notifyLounge: data.get("notifyLounge") === "on",
+        notifyConnections: data.get("notifyConnections") === "on",
+        notifyReminders: data.get("notifyReminders") === "on",
+      });
+      state.notice = "Profile saved.";
+      state.error = "";
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not save profile.";
+      render();
+    }
+  });
+  document.querySelector<HTMLButtonElement>("#deleteAccount")?.addEventListener("click", async () => {
+    if (!window.confirm("Delete your Meghadootam account? Your private details will be removed.")) return;
+    try {
+      await api.deleteMe();
+      await signOutMember();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not delete this account.";
+      render();
+    }
   });
   document.querySelectorAll<HTMLButtonElement>("#signOut").forEach((button) => {
     button.addEventListener("click", async () => {

@@ -33,6 +33,7 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 5: 24-hour Cloud Note dissolution, private dissolve notices, VideoProvider stub
 - Prompt 6: group lounges, masked chat, mutual direct connections
 - Prompt 7: Persona or sandbox verification, block, report, privacy toggles, admin reports
+- Prompt 8: hosted events, profile and badge wall, in-app notifications
 - Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
 
 ## Hosting
