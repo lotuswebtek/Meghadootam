@@ -1,6 +1,6 @@
 import "./styles.css";
 import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
-import { clerk, clerkConfigured, clerkIsReady, clerkToken, loadClerk } from "./clerk";
+import { clerk, clerkConfigured, clerkIsReady, clerkToken, loadClerk, setClerkAppNavigate } from "./clerk";
 import { bindPublicChrome, pageFromPath, pathForPage, publicSiteView, type PublicPage } from "./marketing";
 
 const AVATARS = [
@@ -55,6 +55,13 @@ function hoursLeft(expiresAt: string) {
 async function boot() {
   applyTheme();
   setTokenProvider(clerkToken);
+  setClerkAppNavigate((to, replace) => {
+    const path = to.split("?")[0]?.split("#")[0] || "/";
+    state.publicPage = pageFromPath(path);
+    if (replace) history.replaceState({}, "", to);
+    else history.pushState({}, "", to);
+    render();
+  });
   window.addEventListener("popstate", () => {
     state.publicPage = pageFromPath(window.location.pathname);
     render();
@@ -67,6 +74,7 @@ async function boot() {
   } catch (error) {
     state.error = error instanceof Error ? error.message : "Could not load Clerk.";
   }
+  state.publicPage = pageFromPath(window.location.pathname);
   render();
   if (client?.user) {
     try {
