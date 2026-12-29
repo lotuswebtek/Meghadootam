@@ -233,17 +233,36 @@ dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
 .badge-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .avatar.lg.round, .dp { border-radius: 50%; }
 .member-header {
-  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand links actions" "tabs tabs tabs";
+  align-items: center; gap: 10px 16px;
   padding: 16px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 6;
-  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(16px); flex-wrap: wrap;
+  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(16px);
 }
-.member-header .brand { margin: 0; }
-.member-header .hamburger { display: none; }
+.member-header .brand { margin: 0; grid-area: brand; }
+.member-header .hamburger { display: grid; }
+.member-site-links { display: flex; grid-area: links; justify-content: center; }
+.member-header .member-topnav { grid-area: tabs; }
+.member-header .header-actions { grid-area: actions; margin-left: 0; }
+@media (min-width: 1280px) {
+  .member-header {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand links tabs actions";
+  }
+}
 .member-menu {
-  display: none; position: absolute; top: 68px; right: 16px; min-width: 240px; background: var(--card);
+  display: none; position: absolute; top: calc(100% + 8px); right: 16px; min-width: 240px; background: var(--card);
   border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: var(--shadow);
 }
 .member-menu.open { display: grid; gap: 8px; }
+.member-menu a { color: var(--muted); text-decoration: none; padding: 10px 12px; border-radius: 12px; }
+.member-menu a:hover { color: var(--ink); background: var(--chip); }
+.member-frame { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+.member-frame .onboard { min-height: auto; }
+@media (min-width: 861px) {
+  .member-header .member-menu a[data-page],
+  .member-header .member-menu .nav-btn { display: none; }
+}
 .public-main { position: relative; z-index: 1; width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 80px; }
 .hero-stage { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; min-height: 68vh; }
 .hero-copy .lede { font-size: 18px; max-width: 560px; }
@@ -391,10 +410,16 @@ dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
   .site-nav { display: none; position: absolute; top: 72px; right: 16px; left: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: var(--shadow); }
   .site-nav.open { display: grid; }
   .site-header.signed-in .site-nav { left: 16px; right: 16px; }
-  .member-header { padding: 14px 16px; }
-  .member-topnav { display: flex; width: 100%; order: 3; overflow-x: auto; padding-bottom: 4px; }
+  .member-header {
+    padding: 14px 16px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand actions" "tabs tabs";
+  }
+  .member-site-links { display: none; }
+  .member-topnav { display: flex; width: 100%; overflow-x: auto; padding-bottom: 4px; }
   .member-topnav .nav-btn { flex: 0 0 auto; }
   .member-header .hamburger { display: grid; }
+  .member-menu { left: 16px; right: 16px; }
   .shell { grid-template-columns: 1fr; }
   .hero-visual { min-height: 360px; }
   .public-main { width: min(1120px, calc(100% - 28px)); padding-top: 28px; }

@@ -317,14 +317,18 @@ function render() {
   if (!state.user) {
     if (state.clerkSignedIn || clerk?.user) {
       app.innerHTML = `
-        <div class="onboard">
-          <p class="eyebrow">Signed in</p>
-          <h1>Opening your community…</h1>
-          <p class="lede">Cloud Hub, events, lounges, verification, and your profile are inside the member app.</p>
-          ${state.error ? `<p class="error">${state.error}</p>` : ""}
-          <button class="note-btn" id="retrySession" type="button">Open Cloud Hub</button>
+        <div class="member-frame">
+          ${memberHeader()}
+          <div class="onboard">
+            <p class="eyebrow">Signed in</p>
+            <h1>Opening your community…</h1>
+            <p class="lede">Cloud Hub, events, lounges, verification, and your profile are inside the member app.</p>
+            ${state.error ? `<p class="error">${state.error}</p>` : ""}
+            <button class="note-btn" id="retrySession" type="button">Open Cloud Hub</button>
+          </div>
         </div>
       `;
+      bindMemberChrome();
       document.querySelector<HTMLButtonElement>("#retrySession")?.addEventListener("click", async () => {
         await openMemberSession();
         render();
@@ -339,6 +343,7 @@ function render() {
   }
   if (!state.user.onboardingComplete) {
     app.innerHTML = onboardingView();
+    bindMemberChrome();
     bindOnboarding();
     return;
   }
@@ -346,10 +351,60 @@ function render() {
   bindShell();
 }
 
+function publicMenuLinks() {
+  const links: Array<[PublicPage, string]> = [
+    ["home", "Home"],
+    ["how", "How it works"],
+    ["community", "Community"],
+    ["safety", "Safety"],
+    ["contact", "Contact"],
+  ];
+  return links
+    .map(([id, label]) => `<a href="${pathForPage(id)}" data-page="${id}">${label}</a>`)
+    .join("");
+}
+
+function memberHeader() {
+  return `
+    <header class="member-header">
+      <button class="brand brand-btn" id="memberHome" type="button">
+        <strong>Meghadootam</strong>
+        <span>Powered by Smart Meetup</span>
+      </button>
+      <nav class="site-links member-site-links">${publicMenuLinks()}</nav>
+      <nav class="member-topnav">${navButtons()}</nav>
+      <div class="header-actions">
+        <button class="ghost-btn notice-btn" id="noticeBtn" type="button" aria-label="Notifications">
+          Notes${state.notifications.some((item) => !item.readAt) ? `<span class="dot"></span>` : ""}
+        </button>
+        <button class="avatar-btn" data-tab="profile" type="button" aria-label="Open profile">${avatarMarkup(
+          memberChrome() ?? {
+            signedIn: true,
+            handle: state.user?.handle ?? "member",
+            photoUrl: clerk?.user?.imageUrl ?? null,
+            glyph: avatarFor(state.user?.avatarId ?? null).glyph,
+            color: avatarFor(state.user?.avatarId ?? null).color,
+          },
+        )}</button>
+        <button class="menu-btn hamburger" id="memberMenuBtn" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+      </div>
+      <nav class="member-menu" id="memberMenu">
+        ${publicMenuLinks()}
+        ${navButtons()}
+        <button class="note-btn compact" data-tab="safety" type="button">Verify identity</button>
+        <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+        <button class="ghost-btn" id="signOut" type="button">Sign out</button>
+      </nav>
+    </header>
+  `;
+}
+
 function onboardingView() {
   const tags = state.config?.interestTags ?? [];
   const cities = state.config?.launchCities ?? [];
   return `
+    <div class="member-frame">
+    ${memberHeader()}
     <div class="onboard">
       <p class="eyebrow">First gathering</p>
       <h1>Choose how the community sees you</h1>
@@ -391,6 +446,7 @@ function onboardingView() {
         <button class="primary-btn" type="submit">Enter the community</button>
       </form>
     </div>
+    </div>
   `;
 }
 
@@ -405,34 +461,7 @@ function shellView() {
 
   return `
     <div class="shell">
-      <header class="member-header">
-        <button class="brand brand-btn" id="memberHome" type="button">
-          <strong>Meghadootam</strong>
-          <span>Powered by Smart Meetup</span>
-        </button>
-        <nav class="member-topnav">${navButtons()}</nav>
-        <div class="header-actions">
-          <button class="ghost-btn notice-btn" id="noticeBtn" type="button" aria-label="Notifications">
-            Notes${state.notifications.some((item) => !item.readAt) ? `<span class="dot"></span>` : ""}
-          </button>
-          <button class="avatar-btn" data-tab="profile" type="button" aria-label="Open profile">${avatarMarkup(
-            memberChrome() ?? {
-              signedIn: true,
-              handle: state.user?.handle ?? "member",
-              photoUrl: clerk?.user?.imageUrl ?? null,
-              glyph: avatarFor(state.user?.avatarId ?? null).glyph,
-              color: avatarFor(state.user?.avatarId ?? null).color,
-            },
-          )}</button>
-          <button class="menu-btn hamburger" id="memberMenuBtn" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
-        </div>
-        <nav class="member-menu" id="memberMenu">
-          ${navButtons()}
-          <button class="note-btn compact" data-tab="safety" type="button">Verify identity</button>
-          <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
-          <button class="ghost-btn" id="signOut" type="button">Sign out</button>
-        </nav>
-      </header>
+      ${memberHeader()}
       <aside class="sidenav">
         <div class="brand">
           <strong>Meghadootam</strong>
@@ -793,6 +822,28 @@ function unmountClerkAuth() {
   clerkMount = null;
 }
 
+function bindMemberChrome() {
+  document.querySelectorAll<HTMLAnchorElement>("a[data-page]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const page = (link.dataset.page ?? "home") as PublicPage;
+      goPublic(page);
+    });
+  });
+  document.querySelector<HTMLButtonElement>("#memberHome")?.addEventListener("click", () => {
+    goPublic("home");
+  });
+  document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", toggleTheme);
+  document.querySelector<HTMLButtonElement>("#memberMenuBtn")?.addEventListener("click", () => {
+    document.querySelector("#memberMenu")?.classList.toggle("open");
+  });
+  document.querySelectorAll<HTMLButtonElement>("#signOut").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await signOutMember();
+    });
+  });
+}
+
 function bindOnboarding() {
   document.querySelector<HTMLFormElement>("#onboardForm")!.onsubmit = async (event) => {
     event.preventDefault();
@@ -954,14 +1005,8 @@ function bindShell() {
       }
     };
   });
-  document.querySelector<HTMLButtonElement>("#memberHome")?.addEventListener("click", () => {
-    goPublic("home");
-  });
-  document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", toggleTheme);
+  bindMemberChrome();
   document.querySelector<HTMLButtonElement>("#themeToggleSide")?.addEventListener("click", toggleTheme);
-  document.querySelector<HTMLButtonElement>("#memberMenuBtn")?.addEventListener("click", () => {
-    document.querySelector("#memberMenu")?.classList.toggle("open");
-  });
   document.querySelector<HTMLButtonElement>("#noticeBtn")?.addEventListener("click", async () => {
     state.showNotifications = !state.showNotifications;
     if (state.showNotifications) await loadNotifications();
@@ -1063,11 +1108,6 @@ function bindShell() {
       state.error = error instanceof Error ? error.message : "Could not delete this account.";
       render();
     }
-  });
-  document.querySelectorAll<HTMLButtonElement>("#signOut").forEach((button) => {
-    button.addEventListener("click", async () => {
-      await signOutMember();
-    });
   });
   const dialog = document.querySelector<HTMLDialogElement>("#noteDialog")!;
   document.querySelector<HTMLButtonElement>("#dropNote")!.onclick = () => dialog.showModal();
