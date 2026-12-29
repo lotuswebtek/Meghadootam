@@ -56,7 +56,14 @@ export const ModelName = {
   CloudNote: 'CloudNote',
   NoteJoin: 'NoteJoin',
   Lounge: 'Lounge',
-  LoungeMember: 'LoungeMember'
+  LoungeMember: 'LoungeMember',
+  Message: 'Message',
+  Connection: 'Connection',
+  Block: 'Block',
+  Report: 'Report',
+  AppNotification: 'AppNotification',
+  DeviceToken: 'DeviceToken',
+  ContactInquiry: 'ContactInquiry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -86,6 +93,17 @@ export const UserScalarFieldEnum = {
   interestTags: 'interestTags',
   verificationStatus: 'verificationStatus',
   onboardingComplete: 'onboardingComplete',
+  role: 'role',
+  showNeighborhood: 'showNeighborhood',
+  showPhoto: 'showPhoto',
+  connectionPolicy: 'connectionPolicy',
+  personaInquiryId: 'personaInquiryId',
+  verifiedCity: 'verifiedCity',
+  suspendedAt: 'suspendedAt',
+  notifyJoins: 'notifyJoins',
+  notifyLounge: 'notifyLounge',
+  notifyConnections: 'notifyConnections',
+  notifyReminders: 'notifyReminders',
   createdAt: 'createdAt'
 } as const
 
@@ -113,6 +131,10 @@ export const CloudNoteScalarFieldEnum = {
   city: 'city',
   scheduledFor: 'scheduledFor',
   status: 'status',
+  isHostedEvent: 'isHostedEvent',
+  hostLabel: 'hostLabel',
+  venueArea: 'venueArea',
+  exactVenue: 'exactVenue',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt'
 } as const
@@ -134,6 +156,9 @@ export const LoungeScalarFieldEnum = {
   id: 'id',
   noteId: 'noteId',
   videoLink: 'videoLink',
+  videoProvider: 'videoProvider',
+  videoExternalId: 'videoExternalId',
+  reminderSentAt: 'reminderSentAt',
   createdAt: 'createdAt'
 } as const
 
@@ -146,6 +171,90 @@ export const LoungeMemberScalarFieldEnum = {
 } as const
 
 export type LoungeMemberScalarFieldEnum = (typeof LoungeMemberScalarFieldEnum)[keyof typeof LoungeMemberScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  loungeId: 'loungeId',
+  connectionId: 'connectionId',
+  senderId: 'senderId',
+  body: 'body',
+  masked: 'masked',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const ConnectionScalarFieldEnum = {
+  id: 'id',
+  requesterId: 'requesterId',
+  recipientId: 'recipientId',
+  requesterAccepted: 'requesterAccepted',
+  recipientAccepted: 'recipientAccepted',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConnectionScalarFieldEnum = (typeof ConnectionScalarFieldEnum)[keyof typeof ConnectionScalarFieldEnum]
+
+
+export const BlockScalarFieldEnum = {
+  blockerId: 'blockerId',
+  blockedId: 'blockedId',
+  createdAt: 'createdAt'
+} as const
+
+export type BlockScalarFieldEnum = (typeof BlockScalarFieldEnum)[keyof typeof BlockScalarFieldEnum]
+
+
+export const ReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  targetUserId: 'targetUserId',
+  loungeId: 'loungeId',
+  category: 'category',
+  details: 'details',
+  emergency: 'emergency',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const AppNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  body: 'body',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AppNotificationScalarFieldEnum = (typeof AppNotificationScalarFieldEnum)[keyof typeof AppNotificationScalarFieldEnum]
+
+
+export const DeviceTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  createdAt: 'createdAt'
+} as const
+
+export type DeviceTokenScalarFieldEnum = (typeof DeviceTokenScalarFieldEnum)[keyof typeof DeviceTokenScalarFieldEnum]
+
+
+export const ContactInquiryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactInquiryScalarFieldEnum = (typeof ContactInquiryScalarFieldEnum)[keyof typeof ContactInquiryScalarFieldEnum]
 
 
 export const SortOrder = {

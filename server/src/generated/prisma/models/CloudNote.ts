@@ -33,6 +33,10 @@ export type CloudNoteMinAggregateOutputType = {
   city: string | null
   scheduledFor: Date | null
   status: $Enums.NoteStatus | null
+  isHostedEvent: boolean | null
+  hostLabel: string | null
+  venueArea: string | null
+  exactVenue: string | null
   createdAt: Date | null
   expiresAt: Date | null
 }
@@ -46,6 +50,10 @@ export type CloudNoteMaxAggregateOutputType = {
   city: string | null
   scheduledFor: Date | null
   status: $Enums.NoteStatus | null
+  isHostedEvent: boolean | null
+  hostLabel: string | null
+  venueArea: string | null
+  exactVenue: string | null
   createdAt: Date | null
   expiresAt: Date | null
 }
@@ -60,6 +68,10 @@ export type CloudNoteCountAggregateOutputType = {
   city: number
   scheduledFor: number
   status: number
+  isHostedEvent: number
+  hostLabel: number
+  venueArea: number
+  exactVenue: number
   createdAt: number
   expiresAt: number
   _all: number
@@ -75,6 +87,10 @@ export type CloudNoteMinAggregateInputType = {
   city?: true
   scheduledFor?: true
   status?: true
+  isHostedEvent?: true
+  hostLabel?: true
+  venueArea?: true
+  exactVenue?: true
   createdAt?: true
   expiresAt?: true
 }
@@ -88,6 +104,10 @@ export type CloudNoteMaxAggregateInputType = {
   city?: true
   scheduledFor?: true
   status?: true
+  isHostedEvent?: true
+  hostLabel?: true
+  venueArea?: true
+  exactVenue?: true
   createdAt?: true
   expiresAt?: true
 }
@@ -102,6 +122,10 @@ export type CloudNoteCountAggregateInputType = {
   city?: true
   scheduledFor?: true
   status?: true
+  isHostedEvent?: true
+  hostLabel?: true
+  venueArea?: true
+  exactVenue?: true
   createdAt?: true
   expiresAt?: true
   _all?: true
@@ -189,6 +213,10 @@ export type CloudNoteGroupByOutputType = {
   city: string | null
   scheduledFor: Date | null
   status: $Enums.NoteStatus
+  isHostedEvent: boolean
+  hostLabel: string | null
+  venueArea: string | null
+  exactVenue: string | null
   createdAt: Date
   expiresAt: Date
   _count: CloudNoteCountAggregateOutputType | null
@@ -224,6 +252,10 @@ export type CloudNoteWhereInput = {
   city?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   scheduledFor?: Prisma.DateTimeNullableFilter<"CloudNote"> | Date | string | null
   status?: Prisma.EnumNoteStatusFilter<"CloudNote"> | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFilter<"CloudNote"> | boolean
+  hostLabel?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  venueArea?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  exactVenue?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -241,6 +273,10 @@ export type CloudNoteOrderByWithRelationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   scheduledFor?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  isHostedEvent?: Prisma.SortOrder
+  hostLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  venueArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  exactVenue?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   author?: Prisma.UserOrderByWithRelationInput
@@ -261,6 +297,10 @@ export type CloudNoteWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   scheduledFor?: Prisma.DateTimeNullableFilter<"CloudNote"> | Date | string | null
   status?: Prisma.EnumNoteStatusFilter<"CloudNote"> | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFilter<"CloudNote"> | boolean
+  hostLabel?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  venueArea?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  exactVenue?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -278,6 +318,10 @@ export type CloudNoteOrderByWithAggregationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   scheduledFor?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  isHostedEvent?: Prisma.SortOrder
+  hostLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  venueArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  exactVenue?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   _count?: Prisma.CloudNoteCountOrderByAggregateInput
@@ -298,6 +342,10 @@ export type CloudNoteScalarWhereWithAggregatesInput = {
   city?: Prisma.StringNullableWithAggregatesFilter<"CloudNote"> | string | null
   scheduledFor?: Prisma.DateTimeNullableWithAggregatesFilter<"CloudNote"> | Date | string | null
   status?: Prisma.EnumNoteStatusWithAggregatesFilter<"CloudNote"> | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolWithAggregatesFilter<"CloudNote"> | boolean
+  hostLabel?: Prisma.StringNullableWithAggregatesFilter<"CloudNote"> | string | null
+  venueArea?: Prisma.StringNullableWithAggregatesFilter<"CloudNote"> | string | null
+  exactVenue?: Prisma.StringNullableWithAggregatesFilter<"CloudNote"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CloudNote"> | Date | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"CloudNote"> | Date | string
 }
@@ -311,6 +359,10 @@ export type CloudNoteCreateInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   author: Prisma.UserCreateNestedOneWithoutNotesInput
@@ -328,6 +380,10 @@ export type CloudNoteUncheckedCreateInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutNoteInput
@@ -343,6 +399,10 @@ export type CloudNoteUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutNotesNestedInput
@@ -360,6 +420,10 @@ export type CloudNoteUncheckedUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutNoteNestedInput
@@ -376,6 +440,10 @@ export type CloudNoteCreateManyInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -389,6 +457,10 @@ export type CloudNoteUpdateManyMutationInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -403,6 +475,10 @@ export type CloudNoteUncheckedUpdateManyInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -427,6 +503,10 @@ export type CloudNoteCountOrderByAggregateInput = {
   city?: Prisma.SortOrder
   scheduledFor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isHostedEvent?: Prisma.SortOrder
+  hostLabel?: Prisma.SortOrder
+  venueArea?: Prisma.SortOrder
+  exactVenue?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -440,6 +520,10 @@ export type CloudNoteMaxOrderByAggregateInput = {
   city?: Prisma.SortOrder
   scheduledFor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isHostedEvent?: Prisma.SortOrder
+  hostLabel?: Prisma.SortOrder
+  venueArea?: Prisma.SortOrder
+  exactVenue?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -453,6 +537,10 @@ export type CloudNoteMinOrderByAggregateInput = {
   city?: Prisma.SortOrder
   scheduledFor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isHostedEvent?: Prisma.SortOrder
+  hostLabel?: Prisma.SortOrder
+  venueArea?: Prisma.SortOrder
+  exactVenue?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -517,10 +605,6 @@ export type EnumNoteModeFieldUpdateOperationsInput = {
   set?: $Enums.NoteMode
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EnumNoteStatusFieldUpdateOperationsInput = {
   set?: $Enums.NoteStatus
 }
@@ -562,6 +646,10 @@ export type CloudNoteCreateWithoutAuthorInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   joins?: Prisma.NoteJoinCreateNestedManyWithoutNoteInput
@@ -577,6 +665,10 @@ export type CloudNoteUncheckedCreateWithoutAuthorInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutNoteInput
@@ -622,6 +714,10 @@ export type CloudNoteScalarWhereInput = {
   city?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   scheduledFor?: Prisma.DateTimeNullableFilter<"CloudNote"> | Date | string | null
   status?: Prisma.EnumNoteStatusFilter<"CloudNote"> | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFilter<"CloudNote"> | boolean
+  hostLabel?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  venueArea?: Prisma.StringNullableFilter<"CloudNote"> | string | null
+  exactVenue?: Prisma.StringNullableFilter<"CloudNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"CloudNote"> | Date | string
 }
@@ -635,6 +731,10 @@ export type CloudNoteCreateWithoutJoinsInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   author: Prisma.UserCreateNestedOneWithoutNotesInput
@@ -651,6 +751,10 @@ export type CloudNoteUncheckedCreateWithoutJoinsInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   lounge?: Prisma.LoungeUncheckedCreateNestedOneWithoutNoteInput
@@ -681,6 +785,10 @@ export type CloudNoteUpdateWithoutJoinsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutNotesNestedInput
@@ -697,6 +805,10 @@ export type CloudNoteUncheckedUpdateWithoutJoinsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lounge?: Prisma.LoungeUncheckedUpdateOneWithoutNoteNestedInput
@@ -711,6 +823,10 @@ export type CloudNoteCreateWithoutLoungeInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   author: Prisma.UserCreateNestedOneWithoutNotesInput
@@ -727,6 +843,10 @@ export type CloudNoteUncheckedCreateWithoutLoungeInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutNoteInput
@@ -757,6 +877,10 @@ export type CloudNoteUpdateWithoutLoungeInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutNotesNestedInput
@@ -773,6 +897,10 @@ export type CloudNoteUncheckedUpdateWithoutLoungeInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutNoteNestedInput
@@ -787,6 +915,10 @@ export type CloudNoteCreateManyAuthorInput = {
   city?: string | null
   scheduledFor?: Date | string | null
   status?: $Enums.NoteStatus
+  isHostedEvent?: boolean
+  hostLabel?: string | null
+  venueArea?: string | null
+  exactVenue?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -800,6 +932,10 @@ export type CloudNoteUpdateWithoutAuthorInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   joins?: Prisma.NoteJoinUpdateManyWithoutNoteNestedInput
@@ -815,6 +951,10 @@ export type CloudNoteUncheckedUpdateWithoutAuthorInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutNoteNestedInput
@@ -830,6 +970,10 @@ export type CloudNoteUncheckedUpdateManyWithoutAuthorInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduledFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumNoteStatusFieldUpdateOperationsInput | $Enums.NoteStatus
+  isHostedEvent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exactVenue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -875,6 +1019,10 @@ export type CloudNoteSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   city?: boolean
   scheduledFor?: boolean
   status?: boolean
+  isHostedEvent?: boolean
+  hostLabel?: boolean
+  venueArea?: boolean
+  exactVenue?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -893,6 +1041,10 @@ export type CloudNoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   city?: boolean
   scheduledFor?: boolean
   status?: boolean
+  isHostedEvent?: boolean
+  hostLabel?: boolean
+  venueArea?: boolean
+  exactVenue?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -908,6 +1060,10 @@ export type CloudNoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   city?: boolean
   scheduledFor?: boolean
   status?: boolean
+  isHostedEvent?: boolean
+  hostLabel?: boolean
+  venueArea?: boolean
+  exactVenue?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -923,11 +1079,15 @@ export type CloudNoteSelectScalar = {
   city?: boolean
   scheduledFor?: boolean
   status?: boolean
+  isHostedEvent?: boolean
+  hostLabel?: boolean
+  venueArea?: boolean
+  exactVenue?: boolean
   createdAt?: boolean
   expiresAt?: boolean
 }
 
-export type CloudNoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "title" | "description" | "interestTags" | "mode" | "city" | "scheduledFor" | "status" | "createdAt" | "expiresAt", ExtArgs["result"]["cloudNote"]>
+export type CloudNoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "title" | "description" | "interestTags" | "mode" | "city" | "scheduledFor" | "status" | "isHostedEvent" | "hostLabel" | "venueArea" | "exactVenue" | "createdAt" | "expiresAt", ExtArgs["result"]["cloudNote"]>
 export type CloudNoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   joins?: boolean | Prisma.CloudNote$joinsArgs<ExtArgs>
@@ -958,6 +1118,10 @@ export type $CloudNotePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     city: string | null
     scheduledFor: Date | null
     status: $Enums.NoteStatus
+    isHostedEvent: boolean
+    hostLabel: string | null
+    venueArea: string | null
+    exactVenue: string | null
     createdAt: Date
     expiresAt: Date
   }, ExtArgs["result"]["cloudNote"]>
@@ -1395,6 +1559,10 @@ export interface CloudNoteFieldRefs {
   readonly city: Prisma.FieldRef<"CloudNote", 'String'>
   readonly scheduledFor: Prisma.FieldRef<"CloudNote", 'DateTime'>
   readonly status: Prisma.FieldRef<"CloudNote", 'NoteStatus'>
+  readonly isHostedEvent: Prisma.FieldRef<"CloudNote", 'Boolean'>
+  readonly hostLabel: Prisma.FieldRef<"CloudNote", 'String'>
+  readonly venueArea: Prisma.FieldRef<"CloudNote", 'String'>
+  readonly exactVenue: Prisma.FieldRef<"CloudNote", 'String'>
   readonly createdAt: Prisma.FieldRef<"CloudNote", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"CloudNote", 'DateTime'>
 }

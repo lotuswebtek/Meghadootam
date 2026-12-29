@@ -5,6 +5,7 @@ import { loadInstanceConfig } from "../config.js";
 import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
 import { serializeNote } from "../notes/serialize.js";
 import { joinNote, leaveNote } from "../engine/joinNote.js";
+import { blockedUserIds } from "../privacy/blocks.js";
 
 export const notesRouter = Router();
 
@@ -14,7 +15,11 @@ const createSchema = z.object({
   interestTags: z.array(z.string()).min(1).max(6),
   mode: z.enum(["ONLINE", "IN_PERSON"]),
   city: z.string().optional(),
-  scheduledFor: z.string().datetime().optional(),
+  scheduledFor: z.string().min(1).optional(),
+  isHostedEvent: z.boolean().optional(),
+  hostLabel: z.string().max(40).optional(),
+  venueArea: z.string().max(80).optional(),
+  exactVenue: z.string().max(120).optional(),
 });
 
 const noteInclude = {
@@ -32,10 +37,12 @@ notesRouter.get("/notes/feed", requireAuth, async (req, res) => {
     return;
   }
 
+  const blocked = await blockedUserIds(user.id);
   const notes = await prisma.cloudNote.findMany({
     where: {
       status: "OPEN",
       expiresAt: { gt: new Date() },
+      authorId: { notIn: [...blocked] },
       OR: [{ mode: "ONLINE" }, { mode: "IN_PERSON", city: user.city ?? "__none__" }],
       ...(user.interestTags.length
         ? { interestTags: { hasSome: user.interestTags } }
@@ -45,7 +52,11 @@ notesRouter.get("/notes/feed", requireAuth, async (req, res) => {
     orderBy: { createdAt: "desc" },
   });
 
-  res.json(notes.map((note) => serializeNote(note, user.id)));
+  res.json(
+    notes
+      .filter((note) => !note.joins.some((join) => blocked.has(join.userId)))
+      .map((note) => serializeNote(note, user.id)),
+  );
 });
 
 notesRouter.get("/notes/:id", requireAuth, async (req, res) => {
@@ -57,7 +68,13 @@ notesRouter.get("/notes/:id", requireAuth, async (req, res) => {
     res.status(404).json({ error: "Cloud Note not found." });
     return;
   }
-  res.json(serializeNote(note, (req as AuthedRequest).userId));
+  const viewerId = (req as AuthedRequest).userId;
+  const blocked = await blockedUserIds(viewerId);
+  if (blocked.has(note.authorId) || note.joins.some((join) => blocked.has(join.userId))) {
+    res.status(404).json({ error: "Cloud Note not found." });
+    return;
+  }
+  res.json(serializeNote(note, viewerId));
 });
 
 notesRouter.post("/notes", requireAuth, async (req, res) => {
@@ -93,7 +110,14 @@ notesRouter.post("/notes", requireAuth, async (req, res) => {
       mode: parsed.data.mode,
       city: parsed.data.mode === "IN_PERSON" ? parsed.data.city : null,
       scheduledFor: parsed.data.scheduledFor ? new Date(parsed.data.scheduledFor) : null,
-      expiresAt: new Date(createdAt.getTime() + instance.noteLifetimeHours * 60 * 60 * 1000),
+      isHostedEvent: parsed.data.isHostedEvent ?? false,
+      hostLabel: parsed.data.hostLabel ?? user.displayHandle,
+      venueArea: parsed.data.venueArea ?? (parsed.data.mode === "IN_PERSON" ? parsed.data.city : "Worldwide"),
+      exactVenue: parsed.data.exactVenue ?? null,
+      expiresAt: new Date(
+        createdAt.getTime() +
+          (parsed.data.isHostedEvent ? 14 * 24 : instance.noteLifetimeHours) * 60 * 60 * 1000,
+      ),
       joins: { create: { userId: user.id } },
     },
     include: noteInclude,

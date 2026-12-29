@@ -42,3 +42,48 @@ export const NoteStatus = {
 } as const
 
 export type NoteStatus = (typeof NoteStatus)[keyof typeof NoteStatus]
+
+
+export const UserRole = {
+  MEMBER: 'MEMBER',
+  ADMIN: 'ADMIN'
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const ConnectionPolicy = {
+  SHARED_LOUNGE: 'SHARED_LOUNGE',
+  NOBODY: 'NOBODY'
+} as const
+
+export type ConnectionPolicy = (typeof ConnectionPolicy)[keyof typeof ConnectionPolicy]
+
+
+export const ConnectionStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  ENDED: 'ENDED'
+} as const
+
+export type ConnectionStatus = (typeof ConnectionStatus)[keyof typeof ConnectionStatus]
+
+
+export const ReportCategory = {
+  HARASSMENT: 'HARASSMENT',
+  INAPPROPRIATE: 'INAPPROPRIATE',
+  FAKE_PROFILE: 'FAKE_PROFILE',
+  ROMANTIC_PRESSURE: 'ROMANTIC_PRESSURE',
+  OTHER: 'OTHER'
+} as const
+
+export type ReportCategory = (typeof ReportCategory)[keyof typeof ReportCategory]
+
+
+export const ReportStatus = {
+  OPEN: 'OPEN',
+  REVIEWED: 'REVIEWED',
+  ACTIONED: 'ACTIONED'
+} as const
+
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]

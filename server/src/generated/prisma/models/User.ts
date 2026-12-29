@@ -34,6 +34,17 @@ export type UserMinAggregateOutputType = {
   avatarId: string | null
   verificationStatus: $Enums.VerificationStatus | null
   onboardingComplete: boolean | null
+  role: $Enums.UserRole | null
+  showNeighborhood: boolean | null
+  showPhoto: boolean | null
+  connectionPolicy: $Enums.ConnectionPolicy | null
+  personaInquiryId: string | null
+  verifiedCity: string | null
+  suspendedAt: Date | null
+  notifyJoins: boolean | null
+  notifyLounge: boolean | null
+  notifyConnections: boolean | null
+  notifyReminders: boolean | null
   createdAt: Date | null
 }
 
@@ -47,6 +58,17 @@ export type UserMaxAggregateOutputType = {
   avatarId: string | null
   verificationStatus: $Enums.VerificationStatus | null
   onboardingComplete: boolean | null
+  role: $Enums.UserRole | null
+  showNeighborhood: boolean | null
+  showPhoto: boolean | null
+  connectionPolicy: $Enums.ConnectionPolicy | null
+  personaInquiryId: string | null
+  verifiedCity: string | null
+  suspendedAt: Date | null
+  notifyJoins: boolean | null
+  notifyLounge: boolean | null
+  notifyConnections: boolean | null
+  notifyReminders: boolean | null
   createdAt: Date | null
 }
 
@@ -61,6 +83,17 @@ export type UserCountAggregateOutputType = {
   interestTags: number
   verificationStatus: number
   onboardingComplete: number
+  role: number
+  showNeighborhood: number
+  showPhoto: number
+  connectionPolicy: number
+  personaInquiryId: number
+  verifiedCity: number
+  suspendedAt: number
+  notifyJoins: number
+  notifyLounge: number
+  notifyConnections: number
+  notifyReminders: number
   createdAt: number
   _all: number
 }
@@ -76,6 +109,17 @@ export type UserMinAggregateInputType = {
   avatarId?: true
   verificationStatus?: true
   onboardingComplete?: true
+  role?: true
+  showNeighborhood?: true
+  showPhoto?: true
+  connectionPolicy?: true
+  personaInquiryId?: true
+  verifiedCity?: true
+  suspendedAt?: true
+  notifyJoins?: true
+  notifyLounge?: true
+  notifyConnections?: true
+  notifyReminders?: true
   createdAt?: true
 }
 
@@ -89,6 +133,17 @@ export type UserMaxAggregateInputType = {
   avatarId?: true
   verificationStatus?: true
   onboardingComplete?: true
+  role?: true
+  showNeighborhood?: true
+  showPhoto?: true
+  connectionPolicy?: true
+  personaInquiryId?: true
+  verifiedCity?: true
+  suspendedAt?: true
+  notifyJoins?: true
+  notifyLounge?: true
+  notifyConnections?: true
+  notifyReminders?: true
   createdAt?: true
 }
 
@@ -103,6 +158,17 @@ export type UserCountAggregateInputType = {
   interestTags?: true
   verificationStatus?: true
   onboardingComplete?: true
+  role?: true
+  showNeighborhood?: true
+  showPhoto?: true
+  connectionPolicy?: true
+  personaInquiryId?: true
+  verifiedCity?: true
+  suspendedAt?: true
+  notifyJoins?: true
+  notifyLounge?: true
+  notifyConnections?: true
+  notifyReminders?: true
   createdAt?: true
   _all?: true
 }
@@ -190,6 +256,17 @@ export type UserGroupByOutputType = {
   interestTags: string[]
   verificationStatus: $Enums.VerificationStatus
   onboardingComplete: boolean
+  role: $Enums.UserRole
+  showNeighborhood: boolean
+  showPhoto: boolean
+  connectionPolicy: $Enums.ConnectionPolicy
+  personaInquiryId: string | null
+  verifiedCity: string | null
+  suspendedAt: Date | null
+  notifyJoins: boolean
+  notifyLounge: boolean
+  notifyConnections: boolean
+  notifyReminders: boolean
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
@@ -225,11 +302,31 @@ export type UserWhereInput = {
   interestTags?: Prisma.StringNullableListFilter<"User">
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"User"> | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFilter<"User"> | boolean
+  role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFilter<"User"> | boolean
+  showPhoto?: Prisma.BoolFilter<"User"> | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFilter<"User"> | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.StringNullableFilter<"User"> | string | null
+  verifiedCity?: Prisma.StringNullableFilter<"User"> | string | null
+  suspendedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  notifyJoins?: Prisma.BoolFilter<"User"> | boolean
+  notifyLounge?: Prisma.BoolFilter<"User"> | boolean
+  notifyConnections?: Prisma.BoolFilter<"User"> | boolean
+  notifyReminders?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   privateProfile?: Prisma.XOR<Prisma.PrivateProfileNullableScalarRelationFilter, Prisma.PrivateProfileWhereInput> | null
   notes?: Prisma.CloudNoteListRelationFilter
   joins?: Prisma.NoteJoinListRelationFilter
   loungeMemberships?: Prisma.LoungeMemberListRelationFilter
+  sentMessages?: Prisma.MessageListRelationFilter
+  requestedConnections?: Prisma.ConnectionListRelationFilter
+  receivedConnections?: Prisma.ConnectionListRelationFilter
+  blocksMade?: Prisma.BlockListRelationFilter
+  blocksReceived?: Prisma.BlockListRelationFilter
+  reportsMade?: Prisma.ReportListRelationFilter
+  reportsReceived?: Prisma.ReportListRelationFilter
+  notifications?: Prisma.AppNotificationListRelationFilter
+  deviceTokens?: Prisma.DeviceTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -243,11 +340,31 @@ export type UserOrderByWithRelationInput = {
   interestTags?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   onboardingComplete?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  showNeighborhood?: Prisma.SortOrder
+  showPhoto?: Prisma.SortOrder
+  connectionPolicy?: Prisma.SortOrder
+  personaInquiryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedCity?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  notifyJoins?: Prisma.SortOrder
+  notifyLounge?: Prisma.SortOrder
+  notifyConnections?: Prisma.SortOrder
+  notifyReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   privateProfile?: Prisma.PrivateProfileOrderByWithRelationInput
   notes?: Prisma.CloudNoteOrderByRelationAggregateInput
   joins?: Prisma.NoteJoinOrderByRelationAggregateInput
   loungeMemberships?: Prisma.LoungeMemberOrderByRelationAggregateInput
+  sentMessages?: Prisma.MessageOrderByRelationAggregateInput
+  requestedConnections?: Prisma.ConnectionOrderByRelationAggregateInput
+  receivedConnections?: Prisma.ConnectionOrderByRelationAggregateInput
+  blocksMade?: Prisma.BlockOrderByRelationAggregateInput
+  blocksReceived?: Prisma.BlockOrderByRelationAggregateInput
+  reportsMade?: Prisma.ReportOrderByRelationAggregateInput
+  reportsReceived?: Prisma.ReportOrderByRelationAggregateInput
+  notifications?: Prisma.AppNotificationOrderByRelationAggregateInput
+  deviceTokens?: Prisma.DeviceTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -264,11 +381,31 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   interestTags?: Prisma.StringNullableListFilter<"User">
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"User"> | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFilter<"User"> | boolean
+  role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFilter<"User"> | boolean
+  showPhoto?: Prisma.BoolFilter<"User"> | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFilter<"User"> | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.StringNullableFilter<"User"> | string | null
+  verifiedCity?: Prisma.StringNullableFilter<"User"> | string | null
+  suspendedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  notifyJoins?: Prisma.BoolFilter<"User"> | boolean
+  notifyLounge?: Prisma.BoolFilter<"User"> | boolean
+  notifyConnections?: Prisma.BoolFilter<"User"> | boolean
+  notifyReminders?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   privateProfile?: Prisma.XOR<Prisma.PrivateProfileNullableScalarRelationFilter, Prisma.PrivateProfileWhereInput> | null
   notes?: Prisma.CloudNoteListRelationFilter
   joins?: Prisma.NoteJoinListRelationFilter
   loungeMemberships?: Prisma.LoungeMemberListRelationFilter
+  sentMessages?: Prisma.MessageListRelationFilter
+  requestedConnections?: Prisma.ConnectionListRelationFilter
+  receivedConnections?: Prisma.ConnectionListRelationFilter
+  blocksMade?: Prisma.BlockListRelationFilter
+  blocksReceived?: Prisma.BlockListRelationFilter
+  reportsMade?: Prisma.ReportListRelationFilter
+  reportsReceived?: Prisma.ReportListRelationFilter
+  notifications?: Prisma.AppNotificationListRelationFilter
+  deviceTokens?: Prisma.DeviceTokenListRelationFilter
 }, "id" | "firebaseUid" | "displayHandle">
 
 export type UserOrderByWithAggregationInput = {
@@ -282,6 +419,17 @@ export type UserOrderByWithAggregationInput = {
   interestTags?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   onboardingComplete?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  showNeighborhood?: Prisma.SortOrder
+  showPhoto?: Prisma.SortOrder
+  connectionPolicy?: Prisma.SortOrder
+  personaInquiryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedCity?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  notifyJoins?: Prisma.SortOrder
+  notifyLounge?: Prisma.SortOrder
+  notifyConnections?: Prisma.SortOrder
+  notifyReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -302,6 +450,17 @@ export type UserScalarWhereWithAggregatesInput = {
   interestTags?: Prisma.StringNullableListFilter<"User">
   verificationStatus?: Prisma.EnumVerificationStatusWithAggregatesFilter<"User"> | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  showPhoto?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyWithAggregatesFilter<"User"> | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  verifiedCity?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  notifyJoins?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  notifyLounge?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  notifyConnections?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  notifyReminders?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -316,11 +475,31 @@ export type UserCreateInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -334,11 +513,31 @@ export type UserUncheckedCreateInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -352,11 +551,31 @@ export type UserUpdateInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -370,11 +589,31 @@ export type UserUncheckedUpdateInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -388,6 +627,17 @@ export type UserCreateManyInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
 }
 
@@ -402,6 +652,17 @@ export type UserUpdateManyMutationInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -416,6 +677,17 @@ export type UserUncheckedUpdateManyInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -438,6 +710,17 @@ export type UserCountOrderByAggregateInput = {
   interestTags?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   onboardingComplete?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  showNeighborhood?: Prisma.SortOrder
+  showPhoto?: Prisma.SortOrder
+  connectionPolicy?: Prisma.SortOrder
+  personaInquiryId?: Prisma.SortOrder
+  verifiedCity?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  notifyJoins?: Prisma.SortOrder
+  notifyLounge?: Prisma.SortOrder
+  notifyConnections?: Prisma.SortOrder
+  notifyReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -451,6 +734,17 @@ export type UserMaxOrderByAggregateInput = {
   avatarId?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   onboardingComplete?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  showNeighborhood?: Prisma.SortOrder
+  showPhoto?: Prisma.SortOrder
+  connectionPolicy?: Prisma.SortOrder
+  personaInquiryId?: Prisma.SortOrder
+  verifiedCity?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  notifyJoins?: Prisma.SortOrder
+  notifyLounge?: Prisma.SortOrder
+  notifyConnections?: Prisma.SortOrder
+  notifyReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -464,12 +758,28 @@ export type UserMinOrderByAggregateInput = {
   avatarId?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   onboardingComplete?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  showNeighborhood?: Prisma.SortOrder
+  showPhoto?: Prisma.SortOrder
+  connectionPolicy?: Prisma.SortOrder
+  personaInquiryId?: Prisma.SortOrder
+  verifiedCity?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  notifyJoins?: Prisma.SortOrder
+  notifyLounge?: Prisma.SortOrder
+  notifyConnections?: Prisma.SortOrder
+  notifyReminders?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type UserCreateinterestTagsInput = {
@@ -499,6 +809,18 @@ export type EnumVerificationStatusFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type EnumUserRoleFieldUpdateOperationsInput = {
+  set?: $Enums.UserRole
+}
+
+export type EnumConnectionPolicyFieldUpdateOperationsInput = {
+  set?: $Enums.ConnectionPolicy
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -561,6 +883,134 @@ export type UserUpdateOneRequiredWithoutLoungeMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLoungeMembershipsInput, Prisma.UserUpdateWithoutLoungeMembershipsInput>, Prisma.UserUncheckedUpdateWithoutLoungeMembershipsInput>
 }
 
+export type UserCreateNestedOneWithoutSentMessagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentMessagesInput, Prisma.UserUncheckedCreateWithoutSentMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSentMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentMessagesInput, Prisma.UserUncheckedCreateWithoutSentMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentMessagesInput
+  upsert?: Prisma.UserUpsertWithoutSentMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentMessagesInput, Prisma.UserUpdateWithoutSentMessagesInput>, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
+}
+
+export type UserCreateNestedOneWithoutRequestedConnectionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequestedConnectionsInput, Prisma.UserUncheckedCreateWithoutRequestedConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequestedConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReceivedConnectionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedConnectionsInput, Prisma.UserUncheckedCreateWithoutReceivedConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRequestedConnectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequestedConnectionsInput, Prisma.UserUncheckedCreateWithoutRequestedConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequestedConnectionsInput
+  upsert?: Prisma.UserUpsertWithoutRequestedConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequestedConnectionsInput, Prisma.UserUpdateWithoutRequestedConnectionsInput>, Prisma.UserUncheckedUpdateWithoutRequestedConnectionsInput>
+}
+
+export type UserUpdateOneRequiredWithoutReceivedConnectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedConnectionsInput, Prisma.UserUncheckedCreateWithoutReceivedConnectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedConnectionsInput
+  upsert?: Prisma.UserUpsertWithoutReceivedConnectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReceivedConnectionsInput, Prisma.UserUpdateWithoutReceivedConnectionsInput>, Prisma.UserUncheckedUpdateWithoutReceivedConnectionsInput>
+}
+
+export type UserCreateNestedOneWithoutBlocksMadeInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutBlocksReceivedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksReceivedInput, Prisma.UserUncheckedCreateWithoutBlocksReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBlocksMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksMadeInput
+  upsert?: Prisma.UserUpsertWithoutBlocksMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBlocksMadeInput, Prisma.UserUpdateWithoutBlocksMadeInput>, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type UserUpdateOneRequiredWithoutBlocksReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBlocksReceivedInput, Prisma.UserUncheckedCreateWithoutBlocksReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBlocksReceivedInput
+  upsert?: Prisma.UserUpsertWithoutBlocksReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBlocksReceivedInput, Prisma.UserUpdateWithoutBlocksReceivedInput>, Prisma.UserUncheckedUpdateWithoutBlocksReceivedInput>
+}
+
+export type UserCreateNestedOneWithoutReportsMadeInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReportsReceivedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsReceivedInput, Prisma.UserUncheckedCreateWithoutReportsReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportsMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsMadeInput
+  upsert?: Prisma.UserUpsertWithoutReportsMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsMadeInput, Prisma.UserUpdateWithoutReportsMadeInput>, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+}
+
+export type UserUpdateOneWithoutReportsReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportsReceivedInput, Prisma.UserUncheckedCreateWithoutReportsReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportsReceivedInput
+  upsert?: Prisma.UserUpsertWithoutReportsReceivedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportsReceivedInput, Prisma.UserUpdateWithoutReportsReceivedInput>, Prisma.UserUncheckedUpdateWithoutReportsReceivedInput>
+}
+
+export type UserCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserCreateNestedOneWithoutDeviceTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDeviceTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeviceTokensInput
+  upsert?: Prisma.UserUpsertWithoutDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeviceTokensInput, Prisma.UserUpdateWithoutDeviceTokensInput>, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+}
+
 export type UserCreateWithoutPrivateProfileInput = {
   id?: string
   firebaseUid: string
@@ -572,10 +1022,30 @@ export type UserCreateWithoutPrivateProfileInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPrivateProfileInput = {
@@ -589,10 +1059,30 @@ export type UserUncheckedCreateWithoutPrivateProfileInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPrivateProfileInput = {
@@ -622,10 +1112,30 @@ export type UserUpdateWithoutPrivateProfileInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPrivateProfileInput = {
@@ -639,10 +1149,30 @@ export type UserUncheckedUpdateWithoutPrivateProfileInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotesInput = {
@@ -656,10 +1186,30 @@ export type UserCreateWithoutNotesInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
   joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotesInput = {
@@ -673,10 +1223,30 @@ export type UserUncheckedCreateWithoutNotesInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotesInput = {
@@ -706,10 +1276,30 @@ export type UserUpdateWithoutNotesInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
   joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotesInput = {
@@ -723,10 +1313,30 @@ export type UserUncheckedUpdateWithoutNotesInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutJoinsInput = {
@@ -740,10 +1350,30 @@ export type UserCreateWithoutJoinsInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
   loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutJoinsInput = {
@@ -757,10 +1387,30 @@ export type UserUncheckedCreateWithoutJoinsInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutJoinsInput = {
@@ -790,10 +1440,30 @@ export type UserUpdateWithoutJoinsInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
   loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJoinsInput = {
@@ -807,10 +1477,30 @@ export type UserUncheckedUpdateWithoutJoinsInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
   loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLoungeMembershipsInput = {
@@ -824,10 +1514,30 @@ export type UserCreateWithoutLoungeMembershipsInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLoungeMembershipsInput = {
@@ -841,10 +1551,30 @@ export type UserUncheckedCreateWithoutLoungeMembershipsInput = {
   interestTags?: Prisma.UserCreateinterestTagsInput | string[]
   verificationStatus?: $Enums.VerificationStatus
   onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
   notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
   joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLoungeMembershipsInput = {
@@ -874,10 +1604,30 @@ export type UserUpdateWithoutLoungeMembershipsInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLoungeMembershipsInput = {
@@ -891,10 +1641,1506 @@ export type UserUncheckedUpdateWithoutLoungeMembershipsInput = {
   interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
   notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
   joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSentMessagesInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSentMessagesInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSentMessagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentMessagesInput, Prisma.UserUncheckedCreateWithoutSentMessagesInput>
+}
+
+export type UserUpsertWithoutSentMessagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSentMessagesInput, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentMessagesInput, Prisma.UserUncheckedCreateWithoutSentMessagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSentMessagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSentMessagesInput, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
+}
+
+export type UserUpdateWithoutSentMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSentMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRequestedConnectionsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRequestedConnectionsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRequestedConnectionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequestedConnectionsInput, Prisma.UserUncheckedCreateWithoutRequestedConnectionsInput>
+}
+
+export type UserCreateWithoutReceivedConnectionsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReceivedConnectionsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReceivedConnectionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedConnectionsInput, Prisma.UserUncheckedCreateWithoutReceivedConnectionsInput>
+}
+
+export type UserUpsertWithoutRequestedConnectionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequestedConnectionsInput, Prisma.UserUncheckedUpdateWithoutRequestedConnectionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequestedConnectionsInput, Prisma.UserUncheckedCreateWithoutRequestedConnectionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequestedConnectionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequestedConnectionsInput, Prisma.UserUncheckedUpdateWithoutRequestedConnectionsInput>
+}
+
+export type UserUpdateWithoutRequestedConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequestedConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutReceivedConnectionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReceivedConnectionsInput, Prisma.UserUncheckedUpdateWithoutReceivedConnectionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedConnectionsInput, Prisma.UserUncheckedCreateWithoutReceivedConnectionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReceivedConnectionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReceivedConnectionsInput, Prisma.UserUncheckedUpdateWithoutReceivedConnectionsInput>
+}
+
+export type UserUpdateWithoutReceivedConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReceivedConnectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBlocksMadeInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBlocksMadeInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBlocksMadeInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+}
+
+export type UserCreateWithoutBlocksReceivedInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBlocksReceivedInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBlocksReceivedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksReceivedInput, Prisma.UserUncheckedCreateWithoutBlocksReceivedInput>
+}
+
+export type UserUpsertWithoutBlocksMadeInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBlocksMadeInput, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksMadeInput, Prisma.UserUncheckedCreateWithoutBlocksMadeInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBlocksMadeInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBlocksMadeInput, Prisma.UserUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type UserUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutBlocksReceivedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBlocksReceivedInput, Prisma.UserUncheckedUpdateWithoutBlocksReceivedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBlocksReceivedInput, Prisma.UserUncheckedCreateWithoutBlocksReceivedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBlocksReceivedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBlocksReceivedInput, Prisma.UserUncheckedUpdateWithoutBlocksReceivedInput>
+}
+
+export type UserUpdateWithoutBlocksReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutReportsMadeInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReportsMadeInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReportsMadeInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+}
+
+export type UserCreateWithoutReportsReceivedInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReportsReceivedInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReportsReceivedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsReceivedInput, Prisma.UserUncheckedCreateWithoutReportsReceivedInput>
+}
+
+export type UserUpsertWithoutReportsMadeInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsMadeInput, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsMadeInput, Prisma.UserUncheckedCreateWithoutReportsMadeInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsMadeInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsMadeInput, Prisma.UserUncheckedUpdateWithoutReportsMadeInput>
+}
+
+export type UserUpdateWithoutReportsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutReportsReceivedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportsReceivedInput, Prisma.UserUncheckedUpdateWithoutReportsReceivedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportsReceivedInput, Prisma.UserUncheckedCreateWithoutReportsReceivedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportsReceivedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportsReceivedInput, Prisma.UserUncheckedUpdateWithoutReportsReceivedInput>
+}
+
+export type UserUpdateWithoutReportsReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportsReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+}
+
+export type UserUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDeviceTokensInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDeviceTokensInput = {
+  id?: string
+  firebaseUid: string
+  displayHandle: string
+  gender?: $Enums.Gender | null
+  city?: string | null
+  neighborhood?: string | null
+  avatarId?: string | null
+  interestTags?: Prisma.UserCreateinterestTagsInput | string[]
+  verificationStatus?: $Enums.VerificationStatus
+  onboardingComplete?: boolean
+  role?: $Enums.UserRole
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: $Enums.ConnectionPolicy
+  personaInquiryId?: string | null
+  verifiedCity?: string | null
+  suspendedAt?: Date | string | null
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
+  createdAt?: Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedCreateNestedOneWithoutUserInput
+  notes?: Prisma.CloudNoteUncheckedCreateNestedManyWithoutAuthorInput
+  joins?: Prisma.NoteJoinUncheckedCreateNestedManyWithoutUserInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  requestedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRequesterInput
+  receivedConnections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutRecipientInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  reportsMade?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  reportsReceived?: Prisma.ReportUncheckedCreateNestedManyWithoutTargetUserInput
+  notifications?: Prisma.AppNotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDeviceTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+}
+
+export type UserUpsertWithoutDeviceTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDeviceTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+}
+
+export type UserUpdateWithoutDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  displayHandle?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interestTags?: Prisma.UserUpdateinterestTagsInput | string[]
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  onboardingComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  showNeighborhood?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPhoto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  connectionPolicy?: Prisma.EnumConnectionPolicyFieldUpdateOperationsInput | $Enums.ConnectionPolicy
+  personaInquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notifyJoins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyLounge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyConnections?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  privateProfile?: Prisma.PrivateProfileUncheckedUpdateOneWithoutUserNestedInput
+  notes?: Prisma.CloudNoteUncheckedUpdateManyWithoutAuthorNestedInput
+  joins?: Prisma.NoteJoinUncheckedUpdateManyWithoutUserNestedInput
+  loungeMemberships?: Prisma.LoungeMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  requestedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+  receivedConnections?: Prisma.ConnectionUncheckedUpdateManyWithoutRecipientNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reportsMade?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportsReceived?: Prisma.ReportUncheckedUpdateManyWithoutTargetUserNestedInput
+  notifications?: Prisma.AppNotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -906,12 +3152,30 @@ export type UserCountOutputType = {
   notes: number
   joins: number
   loungeMemberships: number
+  sentMessages: number
+  requestedConnections: number
+  receivedConnections: number
+  blocksMade: number
+  blocksReceived: number
+  reportsMade: number
+  reportsReceived: number
+  notifications: number
+  deviceTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   notes?: boolean | UserCountOutputTypeCountNotesArgs
   joins?: boolean | UserCountOutputTypeCountJoinsArgs
   loungeMemberships?: boolean | UserCountOutputTypeCountLoungeMembershipsArgs
+  sentMessages?: boolean | UserCountOutputTypeCountSentMessagesArgs
+  requestedConnections?: boolean | UserCountOutputTypeCountRequestedConnectionsArgs
+  receivedConnections?: boolean | UserCountOutputTypeCountReceivedConnectionsArgs
+  blocksMade?: boolean | UserCountOutputTypeCountBlocksMadeArgs
+  blocksReceived?: boolean | UserCountOutputTypeCountBlocksReceivedArgs
+  reportsMade?: boolean | UserCountOutputTypeCountReportsMadeArgs
+  reportsReceived?: boolean | UserCountOutputTypeCountReportsReceivedArgs
+  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  deviceTokens?: boolean | UserCountOutputTypeCountDeviceTokensArgs
 }
 
 /**
@@ -945,6 +3209,69 @@ export type UserCountOutputTypeCountLoungeMembershipsArgs<ExtArgs extends runtim
   where?: Prisma.LoungeMemberWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSentMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequestedConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConnectionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReceivedConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConnectionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlocksReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportsReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppNotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDeviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -957,11 +3284,31 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   interestTags?: boolean
   verificationStatus?: boolean
   onboardingComplete?: boolean
+  role?: boolean
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: boolean
+  personaInquiryId?: boolean
+  verifiedCity?: boolean
+  suspendedAt?: boolean
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: boolean
   privateProfile?: boolean | Prisma.User$privateProfileArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
   joins?: boolean | Prisma.User$joinsArgs<ExtArgs>
   loungeMemberships?: boolean | Prisma.User$loungeMembershipsArgs<ExtArgs>
+  sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  requestedConnections?: boolean | Prisma.User$requestedConnectionsArgs<ExtArgs>
+  receivedConnections?: boolean | Prisma.User$receivedConnectionsArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
+  blocksReceived?: boolean | Prisma.User$blocksReceivedArgs<ExtArgs>
+  reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
+  reportsReceived?: boolean | Prisma.User$reportsReceivedArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  deviceTokens?: boolean | Prisma.User$deviceTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -976,6 +3323,17 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   interestTags?: boolean
   verificationStatus?: boolean
   onboardingComplete?: boolean
+  role?: boolean
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: boolean
+  personaInquiryId?: boolean
+  verifiedCity?: boolean
+  suspendedAt?: boolean
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -990,6 +3348,17 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   interestTags?: boolean
   verificationStatus?: boolean
   onboardingComplete?: boolean
+  role?: boolean
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: boolean
+  personaInquiryId?: boolean
+  verifiedCity?: boolean
+  suspendedAt?: boolean
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -1004,15 +3373,35 @@ export type UserSelectScalar = {
   interestTags?: boolean
   verificationStatus?: boolean
   onboardingComplete?: boolean
+  role?: boolean
+  showNeighborhood?: boolean
+  showPhoto?: boolean
+  connectionPolicy?: boolean
+  personaInquiryId?: boolean
+  verifiedCity?: boolean
+  suspendedAt?: boolean
+  notifyJoins?: boolean
+  notifyLounge?: boolean
+  notifyConnections?: boolean
+  notifyReminders?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firebaseUid" | "displayHandle" | "gender" | "city" | "neighborhood" | "avatarId" | "interestTags" | "verificationStatus" | "onboardingComplete" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firebaseUid" | "displayHandle" | "gender" | "city" | "neighborhood" | "avatarId" | "interestTags" | "verificationStatus" | "onboardingComplete" | "role" | "showNeighborhood" | "showPhoto" | "connectionPolicy" | "personaInquiryId" | "verifiedCity" | "suspendedAt" | "notifyJoins" | "notifyLounge" | "notifyConnections" | "notifyReminders" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   privateProfile?: boolean | Prisma.User$privateProfileArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
   joins?: boolean | Prisma.User$joinsArgs<ExtArgs>
   loungeMemberships?: boolean | Prisma.User$loungeMembershipsArgs<ExtArgs>
+  sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  requestedConnections?: boolean | Prisma.User$requestedConnectionsArgs<ExtArgs>
+  receivedConnections?: boolean | Prisma.User$receivedConnectionsArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
+  blocksReceived?: boolean | Prisma.User$blocksReceivedArgs<ExtArgs>
+  reportsMade?: boolean | Prisma.User$reportsMadeArgs<ExtArgs>
+  reportsReceived?: boolean | Prisma.User$reportsReceivedArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  deviceTokens?: boolean | Prisma.User$deviceTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1025,6 +3414,15 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     notes: Prisma.$CloudNotePayload<ExtArgs>[]
     joins: Prisma.$NoteJoinPayload<ExtArgs>[]
     loungeMemberships: Prisma.$LoungeMemberPayload<ExtArgs>[]
+    sentMessages: Prisma.$MessagePayload<ExtArgs>[]
+    requestedConnections: Prisma.$ConnectionPayload<ExtArgs>[]
+    receivedConnections: Prisma.$ConnectionPayload<ExtArgs>[]
+    blocksMade: Prisma.$BlockPayload<ExtArgs>[]
+    blocksReceived: Prisma.$BlockPayload<ExtArgs>[]
+    reportsMade: Prisma.$ReportPayload<ExtArgs>[]
+    reportsReceived: Prisma.$ReportPayload<ExtArgs>[]
+    notifications: Prisma.$AppNotificationPayload<ExtArgs>[]
+    deviceTokens: Prisma.$DeviceTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1037,6 +3435,17 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     interestTags: string[]
     verificationStatus: $Enums.VerificationStatus
     onboardingComplete: boolean
+    role: $Enums.UserRole
+    showNeighborhood: boolean
+    showPhoto: boolean
+    connectionPolicy: $Enums.ConnectionPolicy
+    personaInquiryId: string | null
+    verifiedCity: string | null
+    suspendedAt: Date | null
+    notifyJoins: boolean
+    notifyLounge: boolean
+    notifyConnections: boolean
+    notifyReminders: boolean
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -1436,6 +3845,15 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   notes<T extends Prisma.User$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CloudNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   joins<T extends Prisma.User$joinsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$joinsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NoteJoinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   loungeMemberships<T extends Prisma.User$loungeMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$loungeMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoungeMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentMessages<T extends Prisma.User$sentMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requestedConnections<T extends Prisma.User$requestedConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requestedConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedConnections<T extends Prisma.User$receivedConnectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocksMade<T extends Prisma.User$blocksMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocksReceived<T extends Prisma.User$blocksReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsMade<T extends Prisma.User$reportsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportsReceived<T extends Prisma.User$reportsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deviceTokens<T extends Prisma.User$deviceTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deviceTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1475,6 +3893,17 @@ export interface UserFieldRefs {
   readonly interestTags: Prisma.FieldRef<"User", 'String[]'>
   readonly verificationStatus: Prisma.FieldRef<"User", 'VerificationStatus'>
   readonly onboardingComplete: Prisma.FieldRef<"User", 'Boolean'>
+  readonly role: Prisma.FieldRef<"User", 'UserRole'>
+  readonly showNeighborhood: Prisma.FieldRef<"User", 'Boolean'>
+  readonly showPhoto: Prisma.FieldRef<"User", 'Boolean'>
+  readonly connectionPolicy: Prisma.FieldRef<"User", 'ConnectionPolicy'>
+  readonly personaInquiryId: Prisma.FieldRef<"User", 'String'>
+  readonly verifiedCity: Prisma.FieldRef<"User", 'String'>
+  readonly suspendedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly notifyJoins: Prisma.FieldRef<"User", 'Boolean'>
+  readonly notifyLounge: Prisma.FieldRef<"User", 'Boolean'>
+  readonly notifyConnections: Prisma.FieldRef<"User", 'Boolean'>
+  readonly notifyReminders: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
@@ -1957,6 +4386,222 @@ export type User$loungeMembershipsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.LoungeMemberScalarFieldEnum | Prisma.LoungeMemberScalarFieldEnum[]
+}
+
+/**
+ * User.sentMessages
+ */
+export type User$sentMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
+  orderBy?: Prisma.MessageOrderByWithRelationInput | Prisma.MessageOrderByWithRelationInput[]
+  cursor?: Prisma.MessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * User.requestedConnections
+ */
+export type User$requestedConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Connection
+   */
+  select?: Prisma.ConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Connection
+   */
+  omit?: Prisma.ConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConnectionInclude<ExtArgs> | null
+  where?: Prisma.ConnectionWhereInput
+  orderBy?: Prisma.ConnectionOrderByWithRelationInput | Prisma.ConnectionOrderByWithRelationInput[]
+  cursor?: Prisma.ConnectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConnectionScalarFieldEnum | Prisma.ConnectionScalarFieldEnum[]
+}
+
+/**
+ * User.receivedConnections
+ */
+export type User$receivedConnectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Connection
+   */
+  select?: Prisma.ConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Connection
+   */
+  omit?: Prisma.ConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConnectionInclude<ExtArgs> | null
+  where?: Prisma.ConnectionWhereInput
+  orderBy?: Prisma.ConnectionOrderByWithRelationInput | Prisma.ConnectionOrderByWithRelationInput[]
+  cursor?: Prisma.ConnectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConnectionScalarFieldEnum | Prisma.ConnectionScalarFieldEnum[]
+}
+
+/**
+ * User.blocksMade
+ */
+export type User$blocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Block
+   */
+  select?: Prisma.BlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Block
+   */
+  omit?: Prisma.BlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BlockInclude<ExtArgs> | null
+  where?: Prisma.BlockWhereInput
+  orderBy?: Prisma.BlockOrderByWithRelationInput | Prisma.BlockOrderByWithRelationInput[]
+  cursor?: Prisma.BlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BlockScalarFieldEnum | Prisma.BlockScalarFieldEnum[]
+}
+
+/**
+ * User.blocksReceived
+ */
+export type User$blocksReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Block
+   */
+  select?: Prisma.BlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Block
+   */
+  omit?: Prisma.BlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BlockInclude<ExtArgs> | null
+  where?: Prisma.BlockWhereInput
+  orderBy?: Prisma.BlockOrderByWithRelationInput | Prisma.BlockOrderByWithRelationInput[]
+  cursor?: Prisma.BlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BlockScalarFieldEnum | Prisma.BlockScalarFieldEnum[]
+}
+
+/**
+ * User.reportsMade
+ */
+export type User$reportsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.reportsReceived
+ */
+export type User$reportsReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * User.notifications
+ */
+export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppNotification
+   */
+  select?: Prisma.AppNotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppNotification
+   */
+  omit?: Prisma.AppNotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppNotificationInclude<ExtArgs> | null
+  where?: Prisma.AppNotificationWhereInput
+  orderBy?: Prisma.AppNotificationOrderByWithRelationInput | Prisma.AppNotificationOrderByWithRelationInput[]
+  cursor?: Prisma.AppNotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppNotificationScalarFieldEnum | Prisma.AppNotificationScalarFieldEnum[]
+}
+
+/**
+ * User.deviceTokens
+ */
+export type User$deviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeviceToken
+   */
+  select?: Prisma.DeviceTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeviceToken
+   */
+  omit?: Prisma.DeviceTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceTokenInclude<ExtArgs> | null
+  where?: Prisma.DeviceTokenWhereInput
+  orderBy?: Prisma.DeviceTokenOrderByWithRelationInput | Prisma.DeviceTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceTokenScalarFieldEnum | Prisma.DeviceTokenScalarFieldEnum[]
 }
 
 /**

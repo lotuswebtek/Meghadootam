@@ -20,6 +20,13 @@ const patchSchema = z.object({
   neighborhood: z.string().max(60).nullable().optional(),
   avatarId: z.string().max(32).optional(),
   interestTags: z.array(z.string()).max(12).optional(),
+  showNeighborhood: z.boolean().optional(),
+  showPhoto: z.boolean().optional(),
+  connectionPolicy: z.enum(["SHARED_LOUNGE", "NOBODY"]).optional(),
+  notifyJoins: z.boolean().optional(),
+  notifyLounge: z.boolean().optional(),
+  notifyConnections: z.boolean().optional(),
+  notifyReminders: z.boolean().optional(),
 });
 
 meRouter.get("/me", requireAuth, async (req, res) => {
@@ -67,6 +74,13 @@ meRouter.patch("/me", requireAuth, async (req, res) => {
     neighborhood: parsed.data.neighborhood === undefined ? current.neighborhood : parsed.data.neighborhood,
     avatarId: parsed.data.avatarId ?? current.avatarId,
     interestTags: parsed.data.interestTags ?? current.interestTags,
+    showNeighborhood: parsed.data.showNeighborhood ?? current.showNeighborhood,
+    showPhoto: parsed.data.showPhoto ?? current.showPhoto,
+    connectionPolicy: parsed.data.connectionPolicy ?? current.connectionPolicy,
+    notifyJoins: parsed.data.notifyJoins ?? current.notifyJoins,
+    notifyLounge: parsed.data.notifyLounge ?? current.notifyLounge,
+    notifyConnections: parsed.data.notifyConnections ?? current.notifyConnections,
+    notifyReminders: parsed.data.notifyReminders ?? current.notifyReminders,
   };
 
   const onboardingComplete = Boolean(
@@ -82,9 +96,66 @@ meRouter.patch("/me", requireAuth, async (req, res) => {
   res.json(toOwnUserDto(user, user.privateProfile?.email ?? null));
 });
 
+meRouter.get("/me/badges", requireAuth, async (req, res) => {
+  const memberships = await prisma.loungeMember.findMany({
+    where: { userId: (req as AuthedRequest).userId, lounge: { note: { status: "FILLED" } } },
+    include: { lounge: { include: { note: true } } },
+    orderBy: { lounge: { createdAt: "desc" } },
+  });
+  res.json(
+    memberships.map(({ lounge }) => ({
+      id: lounge.id,
+      title: lounge.note.title,
+      mode: lounge.note.mode,
+      city: lounge.note.city,
+      filledAt: lounge.createdAt,
+    })),
+  );
+});
+
+meRouter.delete("/me", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  await prisma.message.updateMany({
+    where: { senderId: userId },
+    data: { body: "[removed]", masked: true },
+  });
+  await prisma.privateProfile.deleteMany({ where: { userId } });
+  await prisma.deviceToken.deleteMany({ where: { userId } });
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      firebaseUid: `deleted:${userId}`,
+      displayHandle: `deleted_${userId.slice(-8)}`,
+      gender: null,
+      city: null,
+      neighborhood: null,
+      avatarId: null,
+      interestTags: [],
+      onboardingComplete: false,
+      verificationStatus: "UNVERIFIED",
+      personaInquiryId: null,
+      verifiedCity: null,
+    },
+  });
+  res.json({ ok: true });
+});
+
 usersRouter.get("/users/:handle", requireAuth, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { displayHandle: req.params.handle } });
-  if (!user) {
+  if (!user || user.suspendedAt) {
+    res.status(404).json({ error: "Member not found." });
+    return;
+  }
+  const viewerId = (req as AuthedRequest).userId;
+  const blocked = await prisma.block.findFirst({
+    where: {
+      OR: [
+        { blockerId: viewerId, blockedId: user.id },
+        { blockerId: user.id, blockedId: viewerId },
+      ],
+    },
+  });
+  if (blocked) {
     res.status(404).json({ error: "Member not found." });
     return;
   }

@@ -86,4 +86,6 @@ export const api = {
     request<Note>("/notes", { method: "POST", body: JSON.stringify(body) }),
   joinNote: (id: string) => request<Note>(`/notes/${id}/join`, { method: "POST" }),
   leaveNote: (id: string) => request<{ ok: boolean }>(`/notes/${id}/leave`, { method: "POST" }),
+  contact: (body: { name: string; email: string; message: string }) =>
+    request<{ ok: boolean }>("/contact", { method: "POST", body: JSON.stringify(body) }),
 };

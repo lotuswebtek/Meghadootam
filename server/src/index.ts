@@ -8,21 +8,34 @@ import { prisma } from "./db.js";
 import { authRouter } from "./routes/auth.js";
 import { meRouter, usersRouter } from "./routes/me.js";
 import { notesRouter } from "./routes/notes.js";
+import { loungesRouter } from "./routes/lounges.js";
+import { connectionsRouter } from "./routes/connections.js";
+import { safetyRouter } from "./routes/safety.js";
+import { personaWebhook, verificationRouter } from "./routes/verification.js";
+import { eventsRouter } from "./routes/events.js";
+import { notificationsRouter } from "./routes/notifications.js";
+import { contactRouter } from "./routes/contact.js";
+import { attachSockets } from "./socket.js";
+import { dissolveExpiredNotes, remindUpcomingMeetups } from "./jobs/dissolveNotes.js";
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, {
-  cors: { origin: "*" },
-});
-
-const port = Number(process.env.PORT) || 3001;
 const instance = loadInstanceConfig();
 const origins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean);
 
+const io = new Server(httpServer, {
+  cors: { origin: origins, credentials: true },
+});
+
+const port = Number(process.env.PORT) || 3001;
+
 app.use(cors({ origin: origins, credentials: true }));
+app.post("/webhooks/persona", express.raw({ type: "*/*" }), (req, res) => {
+  void personaWebhook(req, res);
+});
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {
@@ -50,15 +63,33 @@ app.use("/auth", authRouter);
 app.use(meRouter);
 app.use(usersRouter);
 app.use(notesRouter);
+app.use(loungesRouter);
+app.use(connectionsRouter);
+app.use(safetyRouter);
+app.use(verificationRouter);
+app.use(eventsRouter);
+app.use(notificationsRouter);
+app.use(contactRouter);
 
-io.on("connection", (socket) => {
-  socket.emit("ready", { instance: instance.appId });
-});
+attachSockets(io);
 
 export { app, httpServer, io };
+
+async function runHousekeeping() {
+  try {
+    await dissolveExpiredNotes();
+    await remindUpcomingMeetups();
+  } catch (error) {
+    console.warn("[jobs] housekeeping skipped", error instanceof Error ? error.message : error);
+  }
+}
 
 if (process.env.NODE_ENV !== "test") {
   httpServer.listen(port, "0.0.0.0", () => {
     console.log(`${instance.appName} API listening on port ${port}`);
   });
+  void runHousekeeping();
+  setInterval(() => {
+    void runHousekeeping();
+  }, 15 * 60 * 1000);
 }

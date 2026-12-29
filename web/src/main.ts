@@ -1,6 +1,7 @@
 import "./styles.css";
 import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
 import { clerk, clerkConfigured, clerkToken, loadClerk } from "./clerk";
+import { bindPublicChrome, pageFromPath, pathForPage, publicSiteView, type PublicPage } from "./marketing";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -23,6 +24,7 @@ const state = {
   theme: (localStorage.getItem("meghadootam.theme") as "light" | "dark" | null) ??
     (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   tab: "home" as Tab,
+  publicPage: pageFromPath(window.location.pathname),
   authMode: "login" as "login" | "register",
   user: null as OwnUser | null,
   config: null as InstanceConfig | null,
@@ -67,6 +69,10 @@ async function boot() {
       state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
     }
   }
+  window.addEventListener("popstate", () => {
+    state.publicPage = pageFromPath(window.location.pathname);
+    render();
+  });
   render();
 }
 
@@ -74,11 +80,18 @@ async function loadFeed() {
   state.notes = await api.feed();
 }
 
+function goPublic(page: PublicPage) {
+  state.publicPage = page;
+  state.notice = "";
+  history.pushState({}, "", pathForPage(page));
+  render();
+}
+
 function render() {
   applyTheme();
   if (!state.user) {
-    app.innerHTML = welcomeView();
-    bindWelcome();
+    app.innerHTML = publicSiteView(state.publicPage, clerkConfigured(), state.notice, state.error);
+    bindPublic();
     return;
   }
   if (!state.user.onboardingComplete) {
@@ -88,33 +101,6 @@ function render() {
   }
   app.innerHTML = shellView();
   bindShell();
-}
-
-function welcomeView() {
-  return `
-    <div class="site">
-      <section class="hero">
-        <p class="eyebrow">Megha-Patra · Cloud Notes</p>
-        <h1>Meghadootam</h1>
-        <p class="tagline">Powered by Smart Meetup</p>
-        <p class="lede">A community-first place for friendship, culture, and group activities. Meetups stay group-only: at least 3 men and 3 women.</p>
-        <div class="hero-points">
-          <span>Handles only</span>
-          <span>24-hour clouds</span>
-          <span>No open 1-on-1 chat</span>
-        </div>
-      </section>
-      <section class="auth-card">
-        ${
-          clerkConfigured()
-            ? `<div id="clerk-sign-in"></div>`
-            : `<p class="lede">Add <code>VITE_CLERK_PUBLISHABLE_KEY</code> to <code>web/.env</code> and <code>CLERK_SECRET_KEY</code> to <code>server/.env</code>, then restart both apps.</p>`
-        }
-        ${state.error ? `<p class="error">${state.error}</p>` : ""}
-        <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
-      </section>
-    </div>
-  `;
 }
 
 function onboardingView() {
@@ -346,14 +332,34 @@ function profileView() {
   `;
 }
 
-function bindWelcome() {
-  document.querySelector<HTMLButtonElement>("#themeToggle")!.onclick = toggleTheme;
-  const mount = document.querySelector<HTMLDivElement>("#clerk-sign-in");
+function bindPublic() {
+  bindPublicChrome(goPublic, toggleTheme);
+  document.querySelector<HTMLFormElement>("#contactForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    try {
+      await api.contact({
+        name: String(data.get("name")),
+        email: String(data.get("email")),
+        message: String(data.get("message")),
+      });
+      state.notice = "Thank you. Your message reached the Meghadootam team.";
+      state.error = "";
+      render();
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not send that message.";
+      render();
+    }
+  });
+
+  const mount = document.querySelector<HTMLDivElement>("#clerk-auth");
   if (!clerk || !mount) return;
   try {
-    clerk.mountSignIn(mount);
+    if (state.publicPage === "signup") clerk.mountSignUp(mount, { signInUrl: "/sign-in" });
+    else clerk.mountSignIn(mount, { signUpUrl: "/sign-up" });
   } catch (error) {
-    state.error = error instanceof Error ? error.message : "Could not open Clerk sign-in.";
+    state.error = error instanceof Error ? error.message : "Could not open Clerk.";
     render();
     return;
   }
@@ -428,6 +434,8 @@ function bindShell() {
     setToken(null);
     state.user = null;
     await clerk?.signOut();
+    state.publicPage = "home";
+    history.pushState({}, "", "/");
     render();
   });
   const dialog = document.querySelector<HTMLDialogElement>("#noteDialog")!;

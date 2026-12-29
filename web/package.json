@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@clerk/clerk-js": "^6.50.6",
-    "@clerk/ui": "^1.48.0"
+    "@clerk/ui": "^1.48.0",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

@@ -30,6 +30,8 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 2: email sign-in, light and dark theme, five pages
 - Prompt 3: onboarding, private profile, public handle-only profile
 - Prompt 4: Cloud Notes, 3 men + 3 women join rules, tests
+- Prompt 5: 24-hour Cloud Note dissolution, private dissolve notices, VideoProvider stub
+- Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
 
 ## Hosting
 
@@ -43,3 +45,17 @@ On Vercel, set:
 - `VITE_API_URL` to the public Railway API URL, with no trailing slash
 
 On the API, set `DATABASE_URL` from Railway, `CLERK_SECRET_KEY`, and add the Vercel site URL to `CORS_ORIGIN`.
+
+## Test Cloud Note dissolution
+
+With the API database available:
+
+```bash
+cd server
+npx prisma migrate deploy
+npm run dissolve
+```
+
+The command prints a JSON summary. Run it a second time: already dissolved notes stay dissolved, and the second run reports `dissolved: 0` if nothing new expired.
+
+On Railway, add the `/jobs` service as a cron with schedule `*/15 * * * *` and the same `DATABASE_URL`.

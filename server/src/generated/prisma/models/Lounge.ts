@@ -28,6 +28,9 @@ export type LoungeMinAggregateOutputType = {
   id: string | null
   noteId: string | null
   videoLink: string | null
+  videoProvider: string | null
+  videoExternalId: string | null
+  reminderSentAt: Date | null
   createdAt: Date | null
 }
 
@@ -35,6 +38,9 @@ export type LoungeMaxAggregateOutputType = {
   id: string | null
   noteId: string | null
   videoLink: string | null
+  videoProvider: string | null
+  videoExternalId: string | null
+  reminderSentAt: Date | null
   createdAt: Date | null
 }
 
@@ -42,6 +48,9 @@ export type LoungeCountAggregateOutputType = {
   id: number
   noteId: number
   videoLink: number
+  videoProvider: number
+  videoExternalId: number
+  reminderSentAt: number
   createdAt: number
   _all: number
 }
@@ -51,6 +60,9 @@ export type LoungeMinAggregateInputType = {
   id?: true
   noteId?: true
   videoLink?: true
+  videoProvider?: true
+  videoExternalId?: true
+  reminderSentAt?: true
   createdAt?: true
 }
 
@@ -58,6 +70,9 @@ export type LoungeMaxAggregateInputType = {
   id?: true
   noteId?: true
   videoLink?: true
+  videoProvider?: true
+  videoExternalId?: true
+  reminderSentAt?: true
   createdAt?: true
 }
 
@@ -65,6 +80,9 @@ export type LoungeCountAggregateInputType = {
   id?: true
   noteId?: true
   videoLink?: true
+  videoProvider?: true
+  videoExternalId?: true
+  reminderSentAt?: true
   createdAt?: true
   _all?: true
 }
@@ -145,6 +163,9 @@ export type LoungeGroupByOutputType = {
   id: string
   noteId: string
   videoLink: string
+  videoProvider: string
+  videoExternalId: string | null
+  reminderSentAt: Date | null
   createdAt: Date
   _count: LoungeCountAggregateOutputType | null
   _min: LoungeMinAggregateOutputType | null
@@ -173,18 +194,26 @@ export type LoungeWhereInput = {
   id?: Prisma.StringFilter<"Lounge"> | string
   noteId?: Prisma.StringFilter<"Lounge"> | string
   videoLink?: Prisma.StringFilter<"Lounge"> | string
+  videoProvider?: Prisma.StringFilter<"Lounge"> | string
+  videoExternalId?: Prisma.StringNullableFilter<"Lounge"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Lounge"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Lounge"> | Date | string
   note?: Prisma.XOR<Prisma.CloudNoteScalarRelationFilter, Prisma.CloudNoteWhereInput>
   members?: Prisma.LoungeMemberListRelationFilter
+  messages?: Prisma.MessageListRelationFilter
 }
 
 export type LoungeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   noteId?: Prisma.SortOrder
   videoLink?: Prisma.SortOrder
+  videoProvider?: Prisma.SortOrder
+  videoExternalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   note?: Prisma.CloudNoteOrderByWithRelationInput
   members?: Prisma.LoungeMemberOrderByRelationAggregateInput
+  messages?: Prisma.MessageOrderByRelationAggregateInput
 }
 
 export type LoungeWhereUniqueInput = Prisma.AtLeast<{
@@ -194,15 +223,22 @@ export type LoungeWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.LoungeWhereInput[]
   NOT?: Prisma.LoungeWhereInput | Prisma.LoungeWhereInput[]
   videoLink?: Prisma.StringFilter<"Lounge"> | string
+  videoProvider?: Prisma.StringFilter<"Lounge"> | string
+  videoExternalId?: Prisma.StringNullableFilter<"Lounge"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Lounge"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Lounge"> | Date | string
   note?: Prisma.XOR<Prisma.CloudNoteScalarRelationFilter, Prisma.CloudNoteWhereInput>
   members?: Prisma.LoungeMemberListRelationFilter
+  messages?: Prisma.MessageListRelationFilter
 }, "id" | "noteId">
 
 export type LoungeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   noteId?: Prisma.SortOrder
   videoLink?: Prisma.SortOrder
+  videoProvider?: Prisma.SortOrder
+  videoExternalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LoungeCountOrderByAggregateInput
   _max?: Prisma.LoungeMaxOrderByAggregateInput
@@ -216,51 +252,76 @@ export type LoungeScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Lounge"> | string
   noteId?: Prisma.StringWithAggregatesFilter<"Lounge"> | string
   videoLink?: Prisma.StringWithAggregatesFilter<"Lounge"> | string
+  videoProvider?: Prisma.StringWithAggregatesFilter<"Lounge"> | string
+  videoExternalId?: Prisma.StringNullableWithAggregatesFilter<"Lounge"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lounge"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lounge"> | Date | string
 }
 
 export type LoungeCreateInput = {
   id?: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   note: Prisma.CloudNoteCreateNestedOneWithoutLoungeInput
   members?: Prisma.LoungeMemberCreateNestedManyWithoutLoungeInput
+  messages?: Prisma.MessageCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeUncheckedCreateInput = {
   id?: string
   noteId: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   members?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutLoungeInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.CloudNoteUpdateOneRequiredWithoutLoungeNestedInput
   members?: Prisma.LoungeMemberUpdateManyWithoutLoungeNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutLoungeNestedInput
 }
 
 export type LoungeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   noteId?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.LoungeMemberUncheckedUpdateManyWithoutLoungeNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutLoungeNestedInput
 }
 
 export type LoungeCreateManyInput = {
   id?: string
   noteId: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type LoungeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -268,6 +329,9 @@ export type LoungeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   noteId?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -280,6 +344,9 @@ export type LoungeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   noteId?: Prisma.SortOrder
   videoLink?: Prisma.SortOrder
+  videoProvider?: Prisma.SortOrder
+  videoExternalId?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -287,6 +354,9 @@ export type LoungeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   noteId?: Prisma.SortOrder
   videoLink?: Prisma.SortOrder
+  videoProvider?: Prisma.SortOrder
+  videoExternalId?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -294,6 +364,9 @@ export type LoungeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   noteId?: Prisma.SortOrder
   videoLink?: Prisma.SortOrder
+  videoProvider?: Prisma.SortOrder
+  videoExternalId?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -348,18 +421,42 @@ export type LoungeUpdateOneRequiredWithoutMembersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LoungeUpdateToOneWithWhereWithoutMembersInput, Prisma.LoungeUpdateWithoutMembersInput>, Prisma.LoungeUncheckedUpdateWithoutMembersInput>
 }
 
+export type LoungeCreateNestedOneWithoutMessagesInput = {
+  create?: Prisma.XOR<Prisma.LoungeCreateWithoutMessagesInput, Prisma.LoungeUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.LoungeCreateOrConnectWithoutMessagesInput
+  connect?: Prisma.LoungeWhereUniqueInput
+}
+
+export type LoungeUpdateOneWithoutMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.LoungeCreateWithoutMessagesInput, Prisma.LoungeUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.LoungeCreateOrConnectWithoutMessagesInput
+  upsert?: Prisma.LoungeUpsertWithoutMessagesInput
+  disconnect?: Prisma.LoungeWhereInput | boolean
+  delete?: Prisma.LoungeWhereInput | boolean
+  connect?: Prisma.LoungeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LoungeUpdateToOneWithWhereWithoutMessagesInput, Prisma.LoungeUpdateWithoutMessagesInput>, Prisma.LoungeUncheckedUpdateWithoutMessagesInput>
+}
+
 export type LoungeCreateWithoutNoteInput = {
   id?: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   members?: Prisma.LoungeMemberCreateNestedManyWithoutLoungeInput
+  messages?: Prisma.MessageCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeUncheckedCreateWithoutNoteInput = {
   id?: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   members?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutLoungeInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeCreateOrConnectWithoutNoteInput = {
@@ -381,29 +478,45 @@ export type LoungeUpdateToOneWithWhereWithoutNoteInput = {
 export type LoungeUpdateWithoutNoteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.LoungeMemberUpdateManyWithoutLoungeNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutLoungeNestedInput
 }
 
 export type LoungeUncheckedUpdateWithoutNoteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.LoungeMemberUncheckedUpdateManyWithoutLoungeNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutLoungeNestedInput
 }
 
 export type LoungeCreateWithoutMembersInput = {
   id?: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   note: Prisma.CloudNoteCreateNestedOneWithoutLoungeInput
+  messages?: Prisma.MessageCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeUncheckedCreateWithoutMembersInput = {
   id?: string
   noteId: string
   videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutLoungeInput
 }
 
 export type LoungeCreateOrConnectWithoutMembersInput = {
@@ -425,15 +538,83 @@ export type LoungeUpdateToOneWithWhereWithoutMembersInput = {
 export type LoungeUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.CloudNoteUpdateOneRequiredWithoutLoungeNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutLoungeNestedInput
 }
 
 export type LoungeUncheckedUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   noteId?: Prisma.StringFieldUpdateOperationsInput | string
   videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutLoungeNestedInput
+}
+
+export type LoungeCreateWithoutMessagesInput = {
+  id?: string
+  videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
+  createdAt?: Date | string
+  note: Prisma.CloudNoteCreateNestedOneWithoutLoungeInput
+  members?: Prisma.LoungeMemberCreateNestedManyWithoutLoungeInput
+}
+
+export type LoungeUncheckedCreateWithoutMessagesInput = {
+  id?: string
+  noteId: string
+  videoLink: string
+  videoProvider?: string
+  videoExternalId?: string | null
+  reminderSentAt?: Date | string | null
+  createdAt?: Date | string
+  members?: Prisma.LoungeMemberUncheckedCreateNestedManyWithoutLoungeInput
+}
+
+export type LoungeCreateOrConnectWithoutMessagesInput = {
+  where: Prisma.LoungeWhereUniqueInput
+  create: Prisma.XOR<Prisma.LoungeCreateWithoutMessagesInput, Prisma.LoungeUncheckedCreateWithoutMessagesInput>
+}
+
+export type LoungeUpsertWithoutMessagesInput = {
+  update: Prisma.XOR<Prisma.LoungeUpdateWithoutMessagesInput, Prisma.LoungeUncheckedUpdateWithoutMessagesInput>
+  create: Prisma.XOR<Prisma.LoungeCreateWithoutMessagesInput, Prisma.LoungeUncheckedCreateWithoutMessagesInput>
+  where?: Prisma.LoungeWhereInput
+}
+
+export type LoungeUpdateToOneWithWhereWithoutMessagesInput = {
+  where?: Prisma.LoungeWhereInput
+  data: Prisma.XOR<Prisma.LoungeUpdateWithoutMessagesInput, Prisma.LoungeUncheckedUpdateWithoutMessagesInput>
+}
+
+export type LoungeUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  note?: Prisma.CloudNoteUpdateOneRequiredWithoutLoungeNestedInput
+  members?: Prisma.LoungeMemberUpdateManyWithoutLoungeNestedInput
+}
+
+export type LoungeUncheckedUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  noteId?: Prisma.StringFieldUpdateOperationsInput | string
+  videoLink?: Prisma.StringFieldUpdateOperationsInput | string
+  videoProvider?: Prisma.StringFieldUpdateOperationsInput | string
+  videoExternalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.LoungeMemberUncheckedUpdateManyWithoutLoungeNestedInput
 }
 
 
@@ -443,10 +624,12 @@ export type LoungeUncheckedUpdateWithoutMembersInput = {
 
 export type LoungeCountOutputType = {
   members: number
+  messages: number
 }
 
 export type LoungeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | LoungeCountOutputTypeCountMembersArgs
+  messages?: boolean | LoungeCountOutputTypeCountMessagesArgs
 }
 
 /**
@@ -466,14 +649,25 @@ export type LoungeCountOutputTypeCountMembersArgs<ExtArgs extends runtime.Types.
   where?: Prisma.LoungeMemberWhereInput
 }
 
+/**
+ * LoungeCountOutputType without action
+ */
+export type LoungeCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageWhereInput
+}
+
 
 export type LoungeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   noteId?: boolean
   videoLink?: boolean
+  videoProvider?: boolean
+  videoExternalId?: boolean
+  reminderSentAt?: boolean
   createdAt?: boolean
   note?: boolean | Prisma.CloudNoteDefaultArgs<ExtArgs>
   members?: boolean | Prisma.Lounge$membersArgs<ExtArgs>
+  messages?: boolean | Prisma.Lounge$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.LoungeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lounge"]>
 
@@ -481,6 +675,9 @@ export type LoungeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   noteId?: boolean
   videoLink?: boolean
+  videoProvider?: boolean
+  videoExternalId?: boolean
+  reminderSentAt?: boolean
   createdAt?: boolean
   note?: boolean | Prisma.CloudNoteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lounge"]>
@@ -489,6 +686,9 @@ export type LoungeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   noteId?: boolean
   videoLink?: boolean
+  videoProvider?: boolean
+  videoExternalId?: boolean
+  reminderSentAt?: boolean
   createdAt?: boolean
   note?: boolean | Prisma.CloudNoteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lounge"]>
@@ -497,13 +697,17 @@ export type LoungeSelectScalar = {
   id?: boolean
   noteId?: boolean
   videoLink?: boolean
+  videoProvider?: boolean
+  videoExternalId?: boolean
+  reminderSentAt?: boolean
   createdAt?: boolean
 }
 
-export type LoungeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "noteId" | "videoLink" | "createdAt", ExtArgs["result"]["lounge"]>
+export type LoungeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "noteId" | "videoLink" | "videoProvider" | "videoExternalId" | "reminderSentAt" | "createdAt", ExtArgs["result"]["lounge"]>
 export type LoungeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   note?: boolean | Prisma.CloudNoteDefaultArgs<ExtArgs>
   members?: boolean | Prisma.Lounge$membersArgs<ExtArgs>
+  messages?: boolean | Prisma.Lounge$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.LoungeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LoungeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -518,11 +722,15 @@ export type $LoungePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     note: Prisma.$CloudNotePayload<ExtArgs>
     members: Prisma.$LoungeMemberPayload<ExtArgs>[]
+    messages: Prisma.$MessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     noteId: string
     videoLink: string
+    videoProvider: string
+    videoExternalId: string | null
+    reminderSentAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["lounge"]>
   composites: {}
@@ -920,6 +1128,7 @@ export interface Prisma__LoungeClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   note<T extends Prisma.CloudNoteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CloudNoteDefaultArgs<ExtArgs>>): Prisma.Prisma__CloudNoteClient<runtime.Types.Result.GetResult<Prisma.$CloudNotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Lounge$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lounge$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoungeMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messages<T extends Prisma.Lounge$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lounge$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -952,6 +1161,9 @@ export interface LoungeFieldRefs {
   readonly id: Prisma.FieldRef<"Lounge", 'String'>
   readonly noteId: Prisma.FieldRef<"Lounge", 'String'>
   readonly videoLink: Prisma.FieldRef<"Lounge", 'String'>
+  readonly videoProvider: Prisma.FieldRef<"Lounge", 'String'>
+  readonly videoExternalId: Prisma.FieldRef<"Lounge", 'String'>
+  readonly reminderSentAt: Prisma.FieldRef<"Lounge", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Lounge", 'DateTime'>
 }
     
@@ -1375,6 +1587,30 @@ export type Lounge$membersArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.LoungeMemberScalarFieldEnum | Prisma.LoungeMemberScalarFieldEnum[]
+}
+
+/**
+ * Lounge.messages
+ */
+export type Lounge$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
+  orderBy?: Prisma.MessageOrderByWithRelationInput | Prisma.MessageOrderByWithRelationInput[]
+  cursor?: Prisma.MessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
 }
 
 /**

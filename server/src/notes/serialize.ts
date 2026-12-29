@@ -12,6 +12,8 @@ type NoteWithJoins = CloudNote & {
 export function serializeNote(note: NoteWithJoins, viewerId?: string) {
   const quota = loadInstanceConfig().quota;
   const joins = note.joins.map((join) => ({ userId: join.userId, gender: join.user.gender }));
+  const isMember = viewerId ? note.joins.some((join) => join.userId === viewerId) : false;
+  const showExactVenue = Boolean(isMember && note.status === "FILLED" && note.exactVenue);
 
   return {
     id: note.id,
@@ -22,14 +24,18 @@ export function serializeNote(note: NoteWithJoins, viewerId?: string) {
     city: note.city,
     scheduledFor: note.scheduledFor,
     status: note.status,
+    isHostedEvent: note.isHostedEvent,
+    hostLabel: note.hostLabel ?? note.author.displayHandle,
+    venueArea: note.venueArea ?? note.city,
+    exactVenue: showExactVenue ? note.exactVenue : null,
     createdAt: note.createdAt,
     expiresAt: note.expiresAt,
     author: toPublicUserDto(note.author),
     balance: genderBalance(joins, quota),
-    joined: viewerId ? note.joins.some((join) => join.userId === viewerId) : false,
+    joined: isMember,
     members: note.joins.map((join) => toPublicUserDto(join.user)),
     lounge: note.lounge
-      ? { id: note.lounge.id, videoLink: note.status === "FILLED" ? note.lounge.videoLink : null }
+      ? { id: note.lounge.id, videoLink: note.status === "FILLED" && isMember ? note.lounge.videoLink : null }
       : null,
   };
 }
