@@ -37,6 +37,7 @@ import {
   safetyView as renderSafetyView,
 } from "./safety";
 import { emptyEvents, eventDialogHtml, eventsView, type EventsState } from "./events";
+import { celebrationHtml, emptyState, escapeHtml, skeletonList } from "./ui";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -75,6 +76,8 @@ const state = {
   badges: [] as Badge[],
   notifications: [] as AppNotification[],
   showNotifications: false,
+  listLoading: false,
+  celebrate: false,
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -164,10 +167,12 @@ async function openMemberSession() {
       state.clerkSignedIn = true;
       state.error = "";
       if (state.user.onboardingComplete) {
+        state.listLoading = true;
         await loadFeed();
         await openCommunitySession();
         await loadEvents();
         await loadNotifications();
+        state.listLoading = false;
         if (state.tab === "safety") {
           await loadSafety(state.safety).catch(() => undefined);
         }
@@ -177,6 +182,7 @@ async function openMemberSession() {
       }
       return;
     } catch (error) {
+      state.listLoading = false;
       state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
       await new Promise((resolve) => window.setTimeout(resolve, 400));
     }
@@ -249,9 +255,16 @@ async function loadFeed() {
 
 async function openCommunitySession() {
   await connectChat();
-  listenForChat(state.circles, () => {
-    if (state.tab === "lounges") render();
-  });
+  listenForChat(
+    state.circles,
+    () => {
+      if (state.tab === "lounges") render();
+    },
+    () => {
+      state.celebrate = true;
+      render();
+    },
+  );
   try {
     await loadCircles(state.circles);
   } catch {
@@ -443,16 +456,18 @@ function shellView() {
             ? `<article class="card">
                 <p class="eyebrow">Notifications</p>
                 ${
-                  state.notifications.length
+                  state.listLoading
+                    ? skeletonList(2)
+                    : state.notifications.length
                     ? state.notifications
                         .map(
                           (item) => `
-                      <p class="${item.readAt ? "muted" : ""}">${item.body}
+                      <p class="${item.readAt ? "muted" : ""}">${escapeHtml(item.body)}
                         ${item.readAt ? "" : `<button class="ghost-btn" data-read="${item.id}" type="button">Mark read</button>`}
                       </p>`,
                         )
                         .join("")
-                    : `<p class="muted">No notifications yet.</p>`
+                    : emptyState("Notifications", "No notes from the community yet.")
                 }
               </article>`
             : ""
@@ -461,6 +476,7 @@ function shellView() {
       </main>
       <nav class="tabbar">${navButtons()}</nav>
     </div>
+    ${celebrationHtml(state.celebrate)}
     ${reportDialogHtml()}
     ${eventDialogHtml(state.config)}
     <dialog id="noteDialog">
@@ -509,9 +525,9 @@ function navButtons() {
 
 function pageView() {
   if (state.tab === "home") return homeView();
-  if (state.tab === "community") return eventsView(state.events, state.config, state.user?.handle ?? "");
+  if (state.tab === "community") return eventsView(state.events, state.config, state.user?.handle ?? "", state.listLoading);
   if (state.tab === "lounges") return loungesView();
-  if (state.tab === "safety") return renderSafetyView(state.user, state.safety, state.config?.launchCities ?? []);
+  if (state.tab === "safety") return renderSafetyView(state.user, state.safety, state.config?.launchCities ?? [], state.listLoading);
   return profileView();
 }
 
@@ -525,30 +541,34 @@ function homeView() {
         .map((tag) => `<button class="chip ${state.filter === tag ? "active" : ""}" data-filter="${tag}">${tag}</button>`)
         .join("")}
     </div>
-    <div class="feed">
+    ${
+      state.listLoading
+        ? skeletonList()
+        : `<div class="feed">
       ${
         notes.length
           ? notes.map(noteCard).join("")
-          : `<div class="empty">No clouds drifting yet — drop the first one.</div>`
+          : emptyState("Cloud Hub", "No clouds drifting yet — drop the first one.")
       }
-    </div>
+    </div>`
+    }
   `;
 }
 
 function noteCard(note: Note) {
   const total = note.balance.men + note.balance.women;
   return `
-    <article class="card">
+    <article class="card drift-card">
       <div class="card-top">
         <span class="pill">${note.mode === "ONLINE" ? "Online" : "In person"}</span>
         <span class="muted">${hoursLeft(note.expiresAt)}h left</span>
       </div>
-      <h3>${note.title}</h3>
-      <p class="muted">${note.description}</p>
-      <p class="muted">${note.city ?? "Worldwide"} · ${note.author.handle} ${
+      <h3>${escapeHtml(note.title)}</h3>
+      <p class="muted">${escapeHtml(note.description)}</p>
+      <p class="muted">${escapeHtml(note.city ?? "Worldwide")} · ${escapeHtml(note.author.handle)} ${
         note.author.verified ? `<span class="verified">Verified</span>` : ""
       }</p>
-      <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+      <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("")}</div>
       <div class="meter"><span class="men" style="width:${(note.balance.men / 3) * 100}%"></span><span class="women" style="width:${(note.balance.women / 3) * 100}%"></span></div>
       <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women · ${total}/6 joined</p>
       <div class="row">
@@ -562,7 +582,7 @@ function noteCard(note: Note) {
 }
 
 function loungesView() {
-  return circlesView(state.circles, state.user?.handle ?? "");
+  return circlesView(state.circles, state.user?.handle ?? "", state.listLoading);
 }
 
 function profileView() {
@@ -572,8 +592,8 @@ function profileView() {
     <article class="card profile-head">
       ${state.user?.showPhoto === false ? "" : `<div class="avatar lg round" style="background:${avatar.color}">${avatar.glyph}</div>`}
       <div>
-        <h3>${state.user?.handle}</h3>
-        <p class="muted">${location}</p>
+        <h3>${escapeHtml(state.user?.handle ?? "")}</h3>
+        <p class="muted">${escapeHtml(location)}</p>
         ${state.user?.verified ? `<span class="verified">Verified Member</span>` : `<span class="muted">Not verified yet</span>`}
       </div>
     </article>
@@ -619,22 +639,26 @@ function profileView() {
       <button class="primary-btn" type="submit">Save profile</button>
     </form>
     <p class="eyebrow">Badge wall</p>
-    <div class="badge-wall">
+    ${
+      state.listLoading
+        ? skeletonList(2)
+        : `<div class="badge-wall">
       ${
         state.badges.length
           ? state.badges
               .map(
                 (badge) => `
             <article class="card">
-              <p class="eyebrow">${badge.mode === "ONLINE" ? "Online" : badge.city ?? "In person"}</p>
-              <h3>${badge.title}</h3>
+              <p class="eyebrow">${badge.mode === "ONLINE" ? "Online" : escapeHtml(badge.city ?? "In person")}</p>
+              <h3>${escapeHtml(badge.title)}</h3>
               <p class="muted">Filled lounge</p>
             </article>`,
               )
               .join("")
-          : `<div class="empty">Badges appear here after a lounge fills. Dissolved notes never leave a public record.</div>`
+          : emptyState("Badge wall", "Badges appear here after a lounge fills. Dissolved notes never leave a public record.")
       }
-    </div>
+    </div>`
+    }
     <article class="card">
       <p class="eyebrow">Privacy</p>
       <p class="muted">Neighborhood ${state.user?.showNeighborhood ? "is visible" : "stays hidden"}. Avatar ${state.user?.showPhoto === false ? "is hidden" : "is visible"}.</p>
@@ -799,13 +823,25 @@ function bindShell() {
     button.onclick = async () => {
       state.tab = button.dataset.tab as Tab;
       state.notice = "";
+      state.listLoading = true;
+      render();
+      if (state.tab === "home") {
+        await loadFeed();
+      }
       if (state.tab === "lounges") {
         try {
           await loadCircles(state.circles);
           await connectChat();
-          listenForChat(state.circles, () => {
-            if (state.tab === "lounges") render();
-          });
+          listenForChat(
+            state.circles,
+            () => {
+              if (state.tab === "lounges") render();
+            },
+            () => {
+              state.celebrate = true;
+              render();
+            },
+          );
         } catch (error) {
           state.error = error instanceof Error ? error.message : "Could not open Circles.";
         }
@@ -833,8 +869,18 @@ function bindShell() {
           state.error = error instanceof Error ? error.message : "Could not open Profile.";
         }
       }
+      state.listLoading = false;
       render();
     };
+  });
+  document.querySelector<HTMLButtonElement>("#dismissCelebrate")?.addEventListener("click", async () => {
+    state.celebrate = false;
+    state.tab = "lounges";
+    state.listLoading = true;
+    render();
+    await loadCircles(state.circles).catch(() => undefined);
+    state.listLoading = false;
+    render();
   });
   if (state.tab === "lounges") {
     bindCircles(
@@ -894,6 +940,7 @@ function bindShell() {
           const joined = await api.joinNote(button.dataset.join!);
           if (joined && typeof joined === "object" && "filled" in joined && joined.filled) {
             state.notice = "Your group is full. The lounge and video room are ready.";
+            state.celebrate = true;
             await loadCircles(state.circles);
           }
         }

@@ -34,6 +34,7 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 6: group lounges, masked chat, mutual direct connections
 - Prompt 7: Persona or sandbox verification, block, report, privacy toggles, admin reports
 - Prompt 8: hosted events, profile and badge wall, in-app notifications
+- Prompt 9: loading skeletons, empty states, 3+3 celebration, drifting cards, contrast and overflow fixes, API rate limits and privacy checks
 - Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
 
 ## Hosting
@@ -71,4 +72,10 @@ On Railway, add the `/jobs` service as a cron with schedule `*/15 * * * *` and t
 4. Add a webhook to `https://meghadootam-production.up.railway.app/webhooks/persona` for inquiry approved, declined, failed, and expired events.
 5. Until those keys are set, signed-in members can use sandbox verification on the Safety page.
 
-Set `ADMIN_HANDLES` to the display handles that should see reports and suspend members. Turn `DEV_BYPASS_VERIFICATION` off in production when you want Cloud Notes to require a Verified Member badge.
+Set `ADMIN_HANDLES` to the display handles that should see reports and suspend members. Turn `DEV_BYPASS_VERIFICATION` off in production when you want Cloud Notes to require a Verified Member badge. The API ignores that bypass flag when `NODE_ENV=production`.
+
+## Prompt 9 security notes
+
+Public responses still use handle-only DTOs. Lounge and connection lookups now return 404 to non-members. Chat bodies are capped at 1000 characters on REST and sockets. The API rate-limits sign-in, contact, and write requests.
+
+`npm audit` on the API still reports high findings in Prisma 7 tooling and Zod 3. Those fixes currently need Prisma 8 or Zod 4, which are breaking upgrades, so they are left for a planned migration. The website audit is clean.

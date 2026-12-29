@@ -5,6 +5,7 @@ import { canReadDirectMessages, canReadLounge } from "./engine/connections.js";
 import { isBlockedEitherWay } from "./privacy/blocks.js";
 import { saveConnectionMessage, saveLoungeMessage } from "./chat/messages.js";
 import { notifyMany } from "./notify.js";
+import { allowSocketMessage } from "./security/socketLimit.js";
 
 async function userIdFromToken(token: string | undefined) {
   if (!token) return null;
@@ -113,6 +114,10 @@ export function attachSockets(io: Server) {
 
     socket.on("message:send", async (payload: { loungeId?: string; connectionId?: string; body?: string }) => {
       try {
+        if (!allowSocketMessage(userId)) {
+          socket.emit("error:message", { error: "Too many messages. Please wait a moment and try again." });
+          return;
+        }
         if (payload.loungeId && payload.body) {
           const access = await loungeAccess(payload.loungeId, userId);
           if (!access.ok) {

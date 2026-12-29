@@ -1,5 +1,6 @@
 import type { InstanceConfig, Note } from "./api";
 import { reportButton } from "./safety";
+import { emptyState, escapeHtml, skeletonList } from "./ui";
 
 export type EventsState = {
   items: Note[];
@@ -20,19 +21,19 @@ function hoursLeft(expiresAt: string) {
 function eventCard(note: Note, ownHandle: string) {
   const when = note.scheduledFor ? new Date(note.scheduledFor).toLocaleString() : `${hoursLeft(note.expiresAt)}h left`;
   return `
-    <article class="card">
+    <article class="card drift-card">
       <div class="card-top">
         <span class="pill">${note.mode === "ONLINE" ? "Online" : "In person"}</span>
         <span class="muted">${when}</span>
       </div>
-      <h3>${note.title}</h3>
-      <p class="muted">${note.description}</p>
-      <p class="muted">Host · ${note.hostLabel ?? note.author.handle} ${
+      <h3>${escapeHtml(note.title)}</h3>
+      <p class="muted">${escapeHtml(note.description)}</p>
+      <p class="muted">Host · ${escapeHtml(note.hostLabel ?? note.author.handle)} ${
         note.author.verified ? `<span class="verified">Verified</span>` : ""
       }</p>
-      <p class="muted">${note.venueArea ?? note.city ?? "Worldwide"} · approximate area only</p>
-      ${note.exactVenue ? `<p class="notice">Exact venue: ${note.exactVenue}</p>` : ""}
-      <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+      <p class="muted">${escapeHtml(note.venueArea ?? note.city ?? "Worldwide")} · approximate area only</p>
+      ${note.exactVenue ? `<p class="notice">Exact venue: ${escapeHtml(note.exactVenue)}</p>` : ""}
+      <div class="chip-row">${note.interestTags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("")}</div>
       <div class="meter"><span class="men" style="width:${(note.balance.men / 3) * 100}%"></span><span class="women" style="width:${(note.balance.women / 3) * 100}%"></span></div>
       <p class="muted">${note.balance.men}/3 Men, ${note.balance.women}/3 Women</p>
       <div class="row">
@@ -45,7 +46,7 @@ function eventCard(note: Note, ownHandle: string) {
   `;
 }
 
-export function eventsView(events: EventsState, config: InstanceConfig | null, ownHandle: string) {
+export function eventsView(events: EventsState, config: InstanceConfig | null, ownHandle: string, loading = false) {
   const pins = new Map<string, number>();
   for (const note of events.items) {
     const area = note.venueArea ?? note.city ?? "Worldwide";
@@ -71,25 +72,29 @@ export function eventsView(events: EventsState, config: InstanceConfig | null, o
       events.view === "map"
         ? `<div class="event-map">
             ${
-              pins.size
+              loading
+                ? skeletonList(2)
+                : pins.size
                 ? [...pins.entries()]
                     .map(
                       ([area, count]) => `
                   <article class="card event-pin">
                     <p class="eyebrow">Approximate area</p>
-                    <h3>${area}</h3>
+                    <h3>${escapeHtml(area)}</h3>
                     <p class="muted">${count} gathering${count === 1 ? "" : "s"}</p>
                   </article>`,
                     )
                     .join("")
-                : `<div class="empty">No hosted events in this filter yet.</div>`
+                : emptyState("Event map", "No hosted events in this filter yet.")
             }
           </div>`
-        : `<div class="feed">
+        : loading
+          ? skeletonList()
+          : `<div class="feed">
             ${
               events.items.length
                 ? events.items.map((note) => eventCard(note, ownHandle)).join("")
-                : `<div class="empty">No hosted events yet. Open one for your city or an online circle.</div>`
+                : emptyState("Community events", "No hosted events yet. Open one for your city or an online circle.")
             }
           </div>`
     }

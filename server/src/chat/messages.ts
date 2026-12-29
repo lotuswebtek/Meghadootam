@@ -1,9 +1,16 @@
 import { prisma } from "../db.js";
-import { toPublicUserDto } from "../dto/user.js";
 import { maskPrivateDetails } from "../privacy/mask.js";
+import { normalizeMessageBody } from "./messageBody.js";
+import { serializeMessage } from "./serializeMessage.js";
+
+export { serializeMessage };
 
 export async function saveLoungeMessage(loungeId: string, senderId: string, rawBody: string) {
-  const masked = maskPrivateDetails(rawBody);
+  const normalized = normalizeMessageBody(rawBody);
+  if (!normalized.ok) {
+    return { ok: false as const, status: 400, message: normalized.message };
+  }
+  const masked = maskPrivateDetails(normalized.body);
   if (!masked.body) {
     return { ok: false as const, status: 400, message: "Write a message first." };
   }
@@ -21,7 +28,11 @@ export async function saveLoungeMessage(loungeId: string, senderId: string, rawB
 }
 
 export async function saveConnectionMessage(connectionId: string, senderId: string, rawBody: string) {
-  const masked = maskPrivateDetails(rawBody);
+  const normalized = normalizeMessageBody(rawBody);
+  if (!normalized.ok) {
+    return { ok: false as const, status: 400, message: normalized.message };
+  }
+  const masked = maskPrivateDetails(normalized.body);
   if (!masked.body) {
     return { ok: false as const, status: 400, message: "Write a message first." };
   }
@@ -35,25 +46,5 @@ export async function saveConnectionMessage(connectionId: string, senderId: stri
     ok: true as const,
     message: serializeMessage(message),
     warning: masked.reason,
-  };
-}
-
-export function serializeMessage(message: {
-  id: string;
-  body: string;
-  masked: boolean;
-  createdAt: Date;
-  loungeId?: string | null;
-  connectionId?: string | null;
-  sender: Parameters<typeof toPublicUserDto>[0];
-}) {
-  return {
-    id: message.id,
-    body: message.body,
-    masked: message.masked,
-    createdAt: message.createdAt,
-    loungeId: message.loungeId ?? null,
-    connectionId: message.connectionId ?? null,
-    sender: toPublicUserDto(message.sender),
   };
 }

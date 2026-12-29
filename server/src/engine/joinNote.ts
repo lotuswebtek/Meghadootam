@@ -4,10 +4,11 @@ import { evaluateJoin, quotaReached } from "./rules.js";
 import { createVideoProvider } from "../video/StubVideoProvider.js";
 import { blockedUserIds } from "../privacy/blocks.js";
 import { notifyMany, notifyUser } from "../notify.js";
+import { verificationBypassed } from "../auth/verification.js";
 
 export async function joinNote(noteId: string, userId: string) {
   const instance = loadInstanceConfig();
-  const bypass = process.env.DEV_BYPASS_VERIFICATION === "true";
+  const bypass = verificationBypassed();
 
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "CloudNote" WHERE id = ${noteId} FOR UPDATE`;

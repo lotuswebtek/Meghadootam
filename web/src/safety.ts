@@ -1,4 +1,5 @@
 import { api, type OwnUser } from "./api";
+import { emptyState, skeletonList } from "./ui";
 
 export const REPORT_CATEGORIES = [
   ["HARASSMENT", "Harassment"],
@@ -85,7 +86,7 @@ export function reportDialogHtml() {
   `;
 }
 
-export function safetyView(user: OwnUser | null, safety: SafetyState, cities: string[]) {
+export function safetyView(user: OwnUser | null, safety: SafetyState, cities: string[], loading = false) {
   const verified = Boolean(user?.verified);
   const status = safety.verificationStatus || user?.verificationStatus || "UNVERIFIED";
   return `
@@ -145,7 +146,7 @@ export function safetyView(user: OwnUser | null, safety: SafetyState, cities: st
           ${
             safety.blocks.length
               ? safety.blocks.map((row) => `<span class="chip">${escapeHtml(row.handle)}</span>`).join("")
-              : `<span class="muted">No blocked members.</span>`
+              : emptyState("Blocked members", "No blocked members.")
           }
         </div>
       </article>
@@ -155,7 +156,10 @@ export function safetyView(user: OwnUser | null, safety: SafetyState, cities: st
           ? `<article class="card">
               <p class="eyebrow">Admin</p>
               <h3>Open reports</h3>
-              <div class="feed">
+              ${
+                loading
+                  ? skeletonList(2)
+                  : `<div class="feed">
                 ${
                   safety.reports.length
                     ? safety.reports
@@ -176,9 +180,10 @@ export function safetyView(user: OwnUser | null, safety: SafetyState, cities: st
                       </article>`,
                         )
                         .join("")
-                    : `<div class="empty">No reports yet.</div>`
+                    : emptyState("Reports", "No reports yet.")
                 }
-              </div>
+              </div>`
+              }
             </article>`
           : ""
       }

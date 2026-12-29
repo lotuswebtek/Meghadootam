@@ -1,6 +1,7 @@
 import { api, type ChatMessage, type Connection, type Lounge, type PublicMember } from "./api";
 import { reportButton } from "./safety";
 import { chatSocket, connectChat } from "./socket";
+import { emptyState, escapeHtml, skeletonList } from "./ui";
 
 export type CirclesTab = "lounges" | "connections";
 
@@ -14,6 +15,7 @@ export type CirclesState = {
   typing: string;
   warning: string;
   handleDraft: string;
+  loadingChat: boolean;
 };
 
 export function emptyCircles(): CirclesState {
@@ -27,6 +29,7 @@ export function emptyCircles(): CirclesState {
     typing: "",
     warning: "",
     handleDraft: "",
+    loadingChat: false,
   };
 }
 
@@ -49,7 +52,7 @@ function avatarGlyph(id: string | null) {
 }
 
 function memberChip(member: PublicMember, loungeId = "", ownHandle = "") {
-  return `<span class="member-chip"><span class="avatar sm">${avatarGlyph(member.avatarId)}</span>${member.handle}${
+  return `<span class="member-chip"><span class="avatar sm">${avatarGlyph(member.avatarId)}</span>${escapeHtml(member.handle)}${
     member.verified ? ` <span class="verified">Verified</span>` : ""
   }${member.handle === ownHandle ? "" : reportButton(member.handle, loungeId)}</span>`;
 }
@@ -76,7 +79,7 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
       <div class="card-top">
         <div>
           <p class="eyebrow">${lounge ? "Group lounge" : "Direct connection"}</p>
-          <h3>${title}</h3>
+          <h3>${escapeHtml(title)}</h3>
         </div>
         <button class="ghost-btn" id="closeChat" type="button">Back</button>
       </div>
@@ -84,25 +87,27 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
         lounge
           ? `<p class="muted">${meetupTimer(lounge)}</p>
              <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
-             <a class="note-btn compact" href="${lounge.videoLink}" target="_blank" rel="noreferrer">Join video</a>
+             <a class="note-btn compact" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">Join video</a>
              <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report this lounge</button>`
           : `<p class="muted">Direct messages stay open only while both people opt in.</p>
              ${connection ? reportButton(connection.other.handle) : ""}`
       }
       <div class="chat-log" id="chatLog">
         ${
-          circles.messages.length
+          circles.loadingChat
+            ? skeletonList(2)
+            : circles.messages.length
             ? circles.messages
                 .map(
                   (message) => `
               <article class="chat-bubble ${message.sender.handle === ownHandle ? "mine" : ""}">
-                <strong>${message.sender.handle}${message.sender.verified ? ` <span class="verified">Verified</span>` : ""}</strong>
+                <strong>${escapeHtml(message.sender.handle)}${message.sender.verified ? ` <span class="verified">Verified</span>` : ""}</strong>
                 <p>${escapeHtml(message.body)}</p>
                 ${message.sender.handle === ownHandle ? "" : reportButton(message.sender.handle, lounge?.id ?? "")}
               </article>`,
                 )
                 .join("")
-            : `<p class="muted">No messages yet. Say hello to the circle.</p>`
+            : emptyState("Lounge chat", "No messages yet. Say hello to the circle.")
         }
       </div>
       ${circles.typing ? `<p class="muted">${escapeHtml(circles.typing)} is typing…</p>` : ""}
@@ -115,15 +120,7 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
   `;
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-export function circlesView(circles: CirclesState, ownHandle: string) {
+export function circlesView(circles: CirclesState, ownHandle: string, loading = false) {
   if (circles.openLoungeId || circles.openConnectionId) {
     return chatPanel(circles, ownHandle);
   }
@@ -135,28 +132,30 @@ export function circlesView(circles: CirclesState, ownHandle: string) {
     </div>
     ${
       circles.tab === "lounges"
-        ? `<div class="feed">
+        ? loading
+          ? skeletonList()
+          : `<div class="feed">
             ${
               circles.lounges.length
                 ? circles.lounges
                     .map(
                       (lounge) => `
-                  <article class="card">
+                  <article class="card drift-card">
                     <div class="card-top">
-                      <span class="pill">${lounge.mode === "ONLINE" ? "Online" : lounge.city ?? "In person"}</span>
+                      <span class="pill">${lounge.mode === "ONLINE" ? "Online" : escapeHtml(lounge.city ?? "In person")}</span>
                       <span class="muted">${meetupTimer(lounge)}</span>
                     </div>
-                    <h3>${lounge.title}</h3>
+                    <h3>${escapeHtml(lounge.title)}</h3>
                     <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
                     <div class="row">
                       <button class="note-btn" data-open-lounge="${lounge.id}" type="button">Open lounge</button>
-                      <a class="ghost-btn" href="${lounge.videoLink}" target="_blank" rel="noreferrer">Join video</a>
+                      <a class="ghost-btn" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">Join video</a>
                       <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report lounge</button>
                     </div>
                   </article>`,
                     )
                     .join("")
-                : `<div class="empty">Group lounges appear here after a cloud reaches 3 men and 3 women.</div>`
+                : emptyState("Group lounges", "Group lounges appear here after a cloud reaches 3 men and 3 women.")
             }
           </div>`
         : `<form id="connectForm" class="panel">
@@ -165,7 +164,10 @@ export function circlesView(circles: CirclesState, ownHandle: string) {
             </label>
             <button class="note-btn" type="submit">Send request</button>
           </form>
-          <div class="feed">
+          ${
+            loading
+              ? skeletonList()
+              : `<div class="feed">
             ${
               circles.connections.length
                 ? circles.connections
@@ -193,9 +195,10 @@ export function circlesView(circles: CirclesState, ownHandle: string) {
                   </article>`,
                     )
                     .join("")
-                : `<div class="empty">Direct connections stay closed until both people opt in after a shared filled lounge.</div>`
+                : emptyState("Direct connections", "Direct connections stay closed until both people opt in after a shared filled lounge.")
             }
           </div>`
+          }`
     }
   `;
 }
@@ -211,10 +214,16 @@ export async function openLoungeChat(circles: CirclesState, loungeId: string) {
   circles.openConnectionId = null;
   circles.warning = "";
   circles.typing = "";
-  const data = await api.loungeMessages(loungeId);
-  circles.messages = data.messages;
-  const socket = await connectChat();
-  socket?.emit("lounge:join", loungeId);
+  circles.loadingChat = true;
+  circles.messages = [];
+  try {
+    const data = await api.loungeMessages(loungeId);
+    circles.messages = data.messages;
+    const socket = await connectChat();
+    socket?.emit("lounge:join", loungeId);
+  } finally {
+    circles.loadingChat = false;
+  }
 }
 
 export async function openConnectionChat(circles: CirclesState, connectionId: string) {
@@ -222,10 +231,16 @@ export async function openConnectionChat(circles: CirclesState, connectionId: st
   circles.openLoungeId = null;
   circles.warning = "";
   circles.typing = "";
-  const data = await api.connectionMessages(connectionId);
-  circles.messages = data.messages;
-  const socket = await connectChat();
-  socket?.emit("connection:join", connectionId);
+  circles.loadingChat = true;
+  circles.messages = [];
+  try {
+    const data = await api.connectionMessages(connectionId);
+    circles.messages = data.messages;
+    const socket = await connectChat();
+    socket?.emit("connection:join", connectionId);
+  } finally {
+    circles.loadingChat = false;
+  }
 }
 
 export function bindCircles(
@@ -243,7 +258,9 @@ export function bindCircles(
   document.querySelectorAll<HTMLButtonElement>("[data-open-lounge]").forEach((button) => {
     button.onclick = async () => {
       try {
-        await openLoungeChat(circles, button.dataset.openLounge!);
+        const pending = openLoungeChat(circles, button.dataset.openLounge!);
+        rerender();
+        await pending;
         rerender();
       } catch (error) {
         setError(error instanceof Error ? error.message : "Could not open this lounge.");
@@ -254,7 +271,9 @@ export function bindCircles(
   document.querySelectorAll<HTMLButtonElement>("[data-open-connection]").forEach((button) => {
     button.onclick = async () => {
       try {
-        await openConnectionChat(circles, button.dataset.openConnection!);
+        const pending = openConnectionChat(circles, button.dataset.openConnection!);
+        rerender();
+        await pending;
         rerender();
       } catch (error) {
         setError(error instanceof Error ? error.message : "Could not open this chat.");
@@ -349,7 +368,7 @@ export function bindCircles(
 
 const boundSockets = new WeakSet<object>();
 
-export function listenForChat(circles: CirclesState, rerender: () => void) {
+export function listenForChat(circles: CirclesState, rerender: () => void, onLoungeReady?: () => void) {
   const socket = chatSocket();
   if (!socket || boundSockets.has(socket)) return;
   boundSockets.add(socket);
@@ -378,6 +397,7 @@ export function listenForChat(circles: CirclesState, rerender: () => void) {
   });
   socket.on("lounge:ready", async () => {
     await loadCircles(circles);
+    onLoungeReady?.();
     rerender();
   });
 }

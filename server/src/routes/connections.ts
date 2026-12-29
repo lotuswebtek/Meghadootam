@@ -167,12 +167,14 @@ connectionsRouter.post("/connections/:id/end", requireAuth, async (req, res) => 
 async function loadReadableConnection(connectionId: string, userId: string) {
   const connection = await prisma.connection.findUnique({ where: { id: connectionId } });
   if (!connection) return { ok: false as const, status: 404, message: "Connection not found." };
+  const isParticipant = connection.requesterId === userId || connection.recipientId === userId;
+  if (!isParticipant) return { ok: false as const, status: 404, message: "Connection not found." };
   const decision = canReadDirectMessages({
     status: connection.status,
     requesterAccepted: connection.requesterAccepted,
     recipientAccepted: connection.recipientAccepted,
     blocked: await isBlockedEitherWay(connection.requesterId, connection.recipientId),
-    isParticipant: connection.requesterId === userId || connection.recipientId === userId,
+    isParticipant,
   });
   if (!decision.ok) return { ok: false as const, status: 403, message: decision.message };
   return { ok: true as const, connection };

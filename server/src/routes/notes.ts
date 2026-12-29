@@ -7,6 +7,7 @@ import { serializeNote } from "../notes/serialize.js";
 import { joinNote, leaveNote } from "../engine/joinNote.js";
 import { blockedUserIds } from "../privacy/blocks.js";
 import { getIo } from "../realtime.js";
+import { isVerifiedMember } from "../auth/verification.js";
 
 export const notesRouter = Router();
 
@@ -31,9 +32,8 @@ const noteInclude = {
 
 notesRouter.get("/notes/feed", requireAuth, async (req, res) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: (req as AuthedRequest).userId } });
-  const bypass = process.env.DEV_BYPASS_VERIFICATION === "true";
 
-  if (!bypass && user.verificationStatus !== "VERIFIED") {
+  if (!isVerifiedMember(user.verificationStatus)) {
     res.status(403).json({ error: "Verify your identity to see Cloud Notes." });
     return;
   }
@@ -70,6 +70,11 @@ notesRouter.get("/notes/:id", requireAuth, async (req, res) => {
     return;
   }
   const viewerId = (req as AuthedRequest).userId;
+  const viewer = await prisma.user.findUniqueOrThrow({ where: { id: viewerId } });
+  if (!isVerifiedMember(viewer.verificationStatus)) {
+    res.status(403).json({ error: "Verify your identity to see Cloud Notes." });
+    return;
+  }
   const blocked = await blockedUserIds(viewerId);
   if (blocked.has(note.authorId) || note.joins.some((join) => blocked.has(join.userId))) {
     res.status(404).json({ error: "Cloud Note not found." });
@@ -92,6 +97,10 @@ notesRouter.post("/notes", requireAuth, async (req, res) => {
   }
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: (req as AuthedRequest).userId } });
+  if (!isVerifiedMember(user.verificationStatus)) {
+    res.status(403).json({ error: "Verify your identity to drop a Cloud Note." });
+    return;
+  }
   if (parsed.data.mode === "IN_PERSON") {
     const city = parsed.data.city ?? user.city;
     if (!city || !instance.launchCities.includes(city)) {

@@ -3,6 +3,7 @@ import { prisma } from "../db.js";
 import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
 import { serializeNote } from "../notes/serialize.js";
 import { blockedUserIds } from "../privacy/blocks.js";
+import { isVerifiedMember } from "../auth/verification.js";
 
 export const eventsRouter = Router();
 
@@ -14,6 +15,10 @@ const noteInclude = {
 
 eventsRouter.get("/events", requireAuth, async (req, res) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: (req as AuthedRequest).userId } });
+  if (!isVerifiedMember(user.verificationStatus)) {
+    res.status(403).json({ error: "Verify your identity to see community events." });
+    return;
+  }
   const blocked = await blockedUserIds(user.id);
   const mode = req.query.mode === "ONLINE" || req.query.mode === "IN_PERSON" ? req.query.mode : undefined;
   const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;

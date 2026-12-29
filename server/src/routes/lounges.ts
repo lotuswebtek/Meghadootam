@@ -53,7 +53,7 @@ loungesRouter.get("/lounges/:id", requireAuth, async (req, res) => {
   });
   const access = canReadLounge(Boolean(lounge?.members.some((member) => member.userId === userId)));
   if (!lounge || !access.ok) {
-    res.status(lounge ? 403 : 404).json({ error: access.ok ? "Lounge not found." : access.message });
+    res.status(404).json({ error: "Lounge not found." });
     return;
   }
 
@@ -79,7 +79,7 @@ loungesRouter.get("/lounges/:id/messages", requireAuth, async (req, res) => {
   });
   const access = canReadLounge(Boolean(member));
   if (!access.ok) {
-    res.status(403).json({ error: access.message });
+    res.status(404).json({ error: "Lounge not found." });
     return;
   }
 
@@ -111,7 +111,7 @@ loungesRouter.post("/lounges/:id/messages", requireAuth, async (req, res) => {
     where: { loungeId_userId: { loungeId: req.params.id, userId } },
   });
   if (!member) {
-    res.status(403).json({ error: "You can only chat in your own lounges." });
+    res.status(404).json({ error: "Lounge not found." });
     return;
   }
 
