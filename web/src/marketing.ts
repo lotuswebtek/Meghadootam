@@ -1,5 +1,13 @@
 export type PublicPage = "home" | "how" | "community" | "safety" | "contact" | "signin" | "signup";
 
+export type MemberChrome = {
+  signedIn: boolean;
+  handle: string;
+  photoUrl: string | null;
+  glyph: string;
+  color: string;
+};
+
 const INTERESTS = ["Yoga", "Kirtan", "Temple walks", "Study circles", "Cooking", "Poetry", "Seva", "Music"];
 
 export function pageFromPath(pathname: string): PublicPage {
@@ -39,7 +47,22 @@ function clouds() {
   `;
 }
 
-function header(page: PublicPage) {
+export function avatarMarkup(member: MemberChrome, size: "sm" | "md" = "md") {
+  const photo = member.photoUrl
+    ? `<img src="${member.photoUrl}" alt="${member.handle}" />`
+    : `<span>${member.glyph}</span>`;
+  return `<span class="dp ${size}" style="background:${member.color}">${photo}</span>`;
+}
+
+function hamburgerButton() {
+  return `
+    <button class="menu-btn hamburger" id="menuBtn" type="button" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  `;
+}
+
+function header(page: PublicPage, member: MemberChrome | null) {
   const links: Array<[PublicPage, string]> = [
     ["home", "Home"],
     ["how", "How it works"],
@@ -47,8 +70,9 @@ function header(page: PublicPage) {
     ["safety", "Safety"],
     ["contact", "Contact"],
   ];
+  const signedIn = Boolean(member?.signedIn);
   return `
-    <header class="site-header">
+    <header class="site-header ${signedIn ? "signed-in" : ""}">
       <a class="logo" href="/" data-page="home">
         <span class="logo-cloud"></span>
         <span>
@@ -56,7 +80,14 @@ function header(page: PublicPage) {
           <small>Powered by Smart Meetup</small>
         </span>
       </a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">Menu</button>
+      <div class="header-actions">
+        ${
+          signedIn && member
+            ? `<button class="avatar-btn" id="memberAvatar" type="button" aria-label="Open profile">${avatarMarkup(member)}</button>`
+            : ""
+        }
+        ${hamburgerButton()}
+      </div>
       <nav class="site-nav" id="siteNav">
         ${links
           .map(
@@ -64,15 +95,22 @@ function header(page: PublicPage) {
               `<a href="${pathForPage(id)}" data-page="${id}" class="${page === id ? "active" : ""}">${label}</a>`,
           )
           .join("")}
-        <a href="/sign-in" data-page="signin" class="nav-signin ${page === "signin" ? "active" : ""}">Sign in</a>
-        <a href="/sign-up" data-page="signup" class="nav-signup ${page === "signup" ? "active" : ""}">Sign up</a>
+        ${
+          signedIn
+            ? `<button class="ghost-btn" data-community="home" type="button">Cloud Hub</button>
+               <button class="note-btn compact" data-community="safety" type="button">Verify identity</button>
+               <button class="ghost-btn" data-community="profile" type="button">Profile</button>
+               <button class="ghost-btn" id="headerSignOut" type="button">Sign out</button>`
+            : `<a href="/sign-in" data-page="signin" class="nav-signin ${page === "signin" ? "active" : ""}">Sign in</a>
+               <a href="/sign-up" data-page="signup" class="nav-signup ${page === "signup" ? "active" : ""}">Sign up</a>`
+        }
         <button class="ghost-btn" id="themeToggle" type="button">Theme</button>
       </nav>
     </header>
   `;
 }
 
-function footer() {
+function footer(member: MemberChrome | null) {
   return `
     <footer class="site-footer">
       <div>
@@ -83,8 +121,12 @@ function footer() {
         <a href="/how-it-works" data-page="how">How it works</a>
         <a href="/safety" data-page="safety">Safety</a>
         <a href="/contact" data-page="contact">Contact</a>
-        <a href="/sign-in" data-page="signin">Sign in</a>
-        <a href="/sign-up" data-page="signup">Sign up</a>
+        ${
+          member?.signedIn
+            ? `<button class="ghost-btn" data-community="safety" type="button">Verify identity</button>`
+            : `<a href="/sign-in" data-page="signin">Sign in</a>
+               <a href="/sign-up" data-page="signup">Sign up</a>`
+        }
       </div>
     </footer>
   `;
@@ -260,12 +302,19 @@ function communityPage() {
   `;
 }
 
-function safetyPage() {
+function safetyPage(member: MemberChrome | null) {
   return `
     <section class="page-hero reveal">
       <p class="eyebrow">Safety</p>
       <h1>Trust, held quietly</h1>
       <p class="lede">Verification, privacy, and group-only meetings are part of the product, not an extra setting.</p>
+      <div class="hero-actions">
+        ${
+          member?.signedIn
+            ? `<button class="note-btn compact" data-community="safety" type="button">Verify my identity</button>`
+            : `<a class="note-btn compact" href="/sign-in" data-page="signin">Sign in to verify</a>`
+        }
+      </div>
     </section>
     <section class="feature-grid reveal">
       <article class="glass-card"><h3>Verified Member</h3><p>Identity checks confirm a member without storing ID photos or document numbers on Meghadootam.</p></article>
@@ -325,14 +374,20 @@ function authPage(kind: "signin" | "signup", clerkReady: boolean, error: string)
   `;
 }
 
-export function publicSiteView(page: PublicPage, clerkReady: boolean, notice: string, error: string) {
+export function publicSiteView(
+  page: PublicPage,
+  clerkReady: boolean,
+  notice: string,
+  error: string,
+  member: MemberChrome | null = null,
+) {
   const body =
     page === "how"
       ? howPage()
       : page === "community"
         ? communityPage()
         : page === "safety"
-          ? safetyPage()
+          ? safetyPage(member)
           : page === "contact"
             ? contactPage(notice, error)
             : page === "signin"
@@ -344,9 +399,9 @@ export function publicSiteView(page: PublicPage, clerkReady: boolean, notice: st
   return `
     <div class="public-site">
       ${clouds()}
-      ${header(page)}
+      ${header(page, member)}
       <main class="public-main">${body}</main>
-      ${footer()}
+      ${footer(member)}
     </div>
   `;
 }
@@ -357,12 +412,29 @@ function pageFromLink(link: HTMLAnchorElement): PublicPage {
   return pageFromPath(new URL(link.href, window.location.origin).pathname);
 }
 
-export function bindPublicChrome(onNavigate: (page: PublicPage) => void, onTheme: () => void) {
+export function bindPublicChrome(
+  onNavigate: (page: PublicPage) => void,
+  onTheme: () => void,
+  onCommunity?: (tab: "home" | "safety" | "profile") => void,
+  onSignOut?: () => void,
+) {
   document.querySelectorAll<HTMLAnchorElement>("[data-page]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       onNavigate(pageFromLink(link));
     });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-community]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const tab = button.dataset.community;
+      if (tab === "home" || tab === "safety" || tab === "profile") onCommunity?.(tab);
+    });
+  });
+  document.querySelector<HTMLButtonElement>("#memberAvatar")?.addEventListener("click", () => {
+    onCommunity?.("profile");
+  });
+  document.querySelector<HTMLButtonElement>("#headerSignOut")?.addEventListener("click", () => {
+    onSignOut?.();
   });
   document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", onTheme);
   document.querySelector<HTMLButtonElement>("#menuBtn")?.addEventListener("click", () => {

@@ -1,7 +1,15 @@
 import "./styles.css";
 import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
 import { clerk, clerkConfigured, clerkIsReady, clerkToken, loadClerk, setClerkAppNavigate } from "./clerk";
-import { bindPublicChrome, pageFromPath, pathForPage, publicSiteView, type PublicPage } from "./marketing";
+import {
+  avatarMarkup,
+  bindPublicChrome,
+  pageFromPath,
+  pathForPage,
+  publicSiteView,
+  type MemberChrome,
+  type PublicPage,
+} from "./marketing";
 import {
   bindCircles,
   circlesView,
@@ -52,6 +60,7 @@ const state = {
   loading: false,
   circles: emptyCircles(),
   safety: emptySafety(),
+  clerkSignedIn: false,
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -103,19 +112,81 @@ async function boot() {
   state.config = await configPromise;
   state.publicPage = pageFromPath(window.location.pathname);
   render();
+  state.clerkSignedIn = Boolean(client?.user);
   if (client?.user) {
+    await openMemberSession();
+    if (state.publicPage === "safety") state.tab = "safety";
+  }
+  render();
+}
+
+function memberChrome(): MemberChrome | null {
+  if (!state.clerkSignedIn && !state.user && !clerk?.user) return null;
+  const avatar = avatarFor(state.user?.avatarId ?? null);
+  return {
+    signedIn: true,
+    handle: state.user?.handle ?? clerk?.user?.username ?? clerk?.user?.firstName ?? "member",
+    photoUrl: clerk?.user?.imageUrl ?? null,
+    glyph: avatar.glyph,
+    color: avatar.color,
+  };
+}
+
+async function openMemberSession() {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const session = await api.session();
       state.user = session.user;
+      state.clerkSignedIn = true;
       state.error = "";
       if (state.user.onboardingComplete) {
         await loadFeed();
         await openCommunitySession();
+        if (state.tab === "safety") {
+          await loadSafety(state.safety).catch(() => undefined);
+        }
       }
+      return;
     } catch (error) {
       state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
+      await new Promise((resolve) => window.setTimeout(resolve, 400));
     }
   }
+}
+
+async function enterCommunity(tab: Tab) {
+  if (!state.user) await openMemberSession();
+  if (!state.user) {
+    render();
+    return;
+  }
+  state.tab = tab;
+  state.notice = "";
+  if (tab === "safety") {
+    try {
+      state.user = await api.me();
+      await loadSafety(state.safety);
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not open Safety.";
+    }
+  }
+  if (tab === "lounges") {
+    await loadCircles(state.circles).catch(() => undefined);
+  }
+  history.pushState({}, "", "/");
+  render();
+}
+
+async function signOutMember() {
+  setToken(null);
+  state.user = null;
+  state.clerkSignedIn = false;
+  disconnectChat();
+  state.circles = emptyCircles();
+  state.safety = emptySafety();
+  await clerk?.signOut();
+  state.publicPage = "home";
+  history.pushState({}, "", "/");
   render();
 }
 
@@ -176,6 +247,7 @@ function render() {
         clerkConfigured() && clerkIsReady(),
         state.notice,
         state.error,
+        memberChrome(),
       );
       bindPublic();
     }
@@ -249,13 +321,37 @@ function shellView() {
 
   return `
     <div class="shell">
+      <header class="member-header">
+        <div class="brand">
+          <strong>Meghadootam</strong>
+          <span>Powered by Smart Meetup</span>
+        </div>
+        <div class="header-actions">
+          <button class="avatar-btn" data-tab="profile" type="button" aria-label="Open profile">${avatarMarkup(
+            memberChrome() ?? {
+              signedIn: true,
+              handle: state.user?.handle ?? "member",
+              photoUrl: clerk?.user?.imageUrl ?? null,
+              glyph: avatarFor(state.user?.avatarId ?? null).glyph,
+              color: avatarFor(state.user?.avatarId ?? null).color,
+            },
+          )}</button>
+          <button class="menu-btn hamburger" id="memberMenuBtn" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+        </div>
+        <nav class="member-menu" id="memberMenu">
+          ${navButtons()}
+          <button class="note-btn compact" data-tab="safety" type="button">Verify identity</button>
+          <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+          <button class="ghost-btn" id="signOut" type="button">Sign out</button>
+        </nav>
+      </header>
       <aside class="sidenav">
         <div class="brand">
           <strong>Meghadootam</strong>
           <span>Powered by Smart Meetup</span>
         </div>
         ${navButtons()}
-        <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
+        <button class="ghost-btn" id="themeToggleSide" type="button">Switch theme</button>
       </aside>
       <main class="main">
         <header class="topbar">
@@ -419,7 +515,11 @@ function profileView() {
 }
 
 function bindPublic() {
-  bindPublicChrome(goPublic, toggleTheme);
+  bindPublicChrome(goPublic, toggleTheme, (tab) => {
+    void enterCommunity(tab);
+  }, () => {
+    void signOutMember();
+  });
   document.querySelector<HTMLFormElement>("#contactForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
@@ -450,13 +550,9 @@ function bindPublic() {
       <button class="ghost-btn" id="clerkSignedInOut" type="button">Sign out</button>
     `;
     document.querySelector<HTMLButtonElement>("#clerkSignedInOut")?.addEventListener("click", async () => {
-      setToken(null);
-      state.user = null;
-      disconnectChat();
-      state.circles = emptyCircles();
-      await clerk?.signOut();
-      render();
+      await signOutMember();
     });
+    void openMemberSession().then(() => render());
     return;
   }
 
@@ -500,20 +596,18 @@ function bindPublic() {
   if (!clerkListenerBound) {
     clerkListenerBound = true;
     clerk.addListener(async ({ user }) => {
-      if (!user || state.user) return;
-      try {
-        const session = await api.session();
-        state.user = session.user;
-        state.error = "";
-        if (state.user.onboardingComplete) {
-          await loadFeed();
-          await openCommunitySession();
-        }
+      state.clerkSignedIn = Boolean(user);
+      if (!user) {
+        state.user = null;
         render();
-      } catch (error) {
-        state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
-        if (state.publicPage === "signin" || state.publicPage === "signup") render();
+        return;
       }
+      if (state.user) return;
+      await openMemberSession();
+      if (state.publicPage === "safety" || state.publicPage === "signin" || state.publicPage === "signup") {
+        state.tab = state.publicPage === "safety" ? "safety" : "home";
+      }
+      render();
     });
   }
 }
@@ -660,15 +754,14 @@ function bindShell() {
     };
   });
   document.querySelector<HTMLButtonElement>("#themeToggle")?.addEventListener("click", toggleTheme);
-  document.querySelector<HTMLButtonElement>("#signOut")?.addEventListener("click", async () => {
-    setToken(null);
-    state.user = null;
-    disconnectChat();
-    state.circles = emptyCircles();
-    await clerk?.signOut();
-    state.publicPage = "home";
-    history.pushState({}, "", "/");
-    render();
+  document.querySelector<HTMLButtonElement>("#themeToggleSide")?.addEventListener("click", toggleTheme);
+  document.querySelector<HTMLButtonElement>("#memberMenuBtn")?.addEventListener("click", () => {
+    document.querySelector("#memberMenu")?.classList.toggle("open");
+  });
+  document.querySelectorAll<HTMLButtonElement>("#signOut").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await signOutMember();
+    });
   });
   const dialog = document.querySelector<HTMLDialogElement>("#noteDialog")!;
   document.querySelector<HTMLButtonElement>("#dropNote")!.onclick = () => dialog.showModal();
