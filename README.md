@@ -31,6 +31,7 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 3: onboarding, private profile, public handle-only profile
 - Prompt 4: Cloud Notes, 3 men + 3 women join rules, tests
 - Prompt 5: 24-hour Cloud Note dissolution, private dissolve notices, VideoProvider stub
+- Prompt 6: group lounges, masked chat, mutual direct connections
 - Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
 
 ## Hosting

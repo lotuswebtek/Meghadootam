@@ -6,6 +6,7 @@ import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
 import { serializeNote } from "../notes/serialize.js";
 import { joinNote, leaveNote } from "../engine/joinNote.js";
 import { blockedUserIds } from "../privacy/blocks.js";
+import { getIo } from "../realtime.js";
 
 export const notesRouter = Router();
 
@@ -136,6 +137,19 @@ notesRouter.post("/notes/:id/join", requireAuth, async (req, res) => {
     where: { id: req.params.id },
     include: noteInclude,
   });
+  const io = getIo();
+  if (io && result.filled && result.loungeId) {
+    io.to(`lounge:${result.loungeId}`).emit("lounge:ready", {
+      loungeId: result.loungeId,
+      noteId: note.id,
+      title: note.title,
+    });
+    for (const memberId of result.memberIds ?? []) {
+      io.sockets.sockets.forEach((socket) => {
+        if (socket.data.userId === memberId) socket.join(`lounge:${result.loungeId}`);
+      });
+    }
+  }
   res.json({ ...serializeNote(note, (req as AuthedRequest).userId), filled: result.filled });
 });
 

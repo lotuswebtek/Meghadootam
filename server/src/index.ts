@@ -16,6 +16,7 @@ import { eventsRouter } from "./routes/events.js";
 import { notificationsRouter } from "./routes/notifications.js";
 import { contactRouter } from "./routes/contact.js";
 import { attachSockets } from "./socket.js";
+import { setIo } from "./realtime.js";
 import { dissolveExpiredNotes, remindUpcomingMeetups } from "./jobs/dissolveNotes.js";
 
 const app = express();
@@ -29,6 +30,7 @@ const origins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
 const io = new Server(httpServer, {
   cors: { origin: origins, credentials: true },
 });
+setIo(io);
 
 const port = Number(process.env.PORT) || 3001;
 

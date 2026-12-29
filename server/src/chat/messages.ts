@@ -43,6 +43,8 @@ export function serializeMessage(message: {
   body: string;
   masked: boolean;
   createdAt: Date;
+  loungeId?: string | null;
+  connectionId?: string | null;
   sender: Parameters<typeof toPublicUserDto>[0];
 }) {
   return {
@@ -50,6 +52,8 @@ export function serializeMessage(message: {
     body: message.body,
     masked: message.masked,
     createdAt: message.createdAt,
+    loungeId: message.loungeId ?? null,
+    connectionId: message.connectionId ?? null,
     sender: toPublicUserDto(message.sender),
   };
 }

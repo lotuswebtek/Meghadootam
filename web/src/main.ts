@@ -2,6 +2,14 @@ import "./styles.css";
 import { api, setToken, setTokenProvider, type InstanceConfig, type Note, type OwnUser } from "./api";
 import { clerk, clerkConfigured, clerkIsReady, clerkToken, loadClerk, setClerkAppNavigate } from "./clerk";
 import { bindPublicChrome, pageFromPath, pathForPage, publicSiteView, type PublicPage } from "./marketing";
+import {
+  bindCircles,
+  circlesView,
+  emptyCircles,
+  listenForChat,
+  loadCircles,
+} from "./circles";
+import { connectChat, disconnectChat } from "./socket";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -33,6 +41,7 @@ const state = {
   error: "",
   notice: "",
   loading: false,
+  circles: emptyCircles(),
 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -89,7 +98,10 @@ async function boot() {
       const session = await api.session();
       state.user = session.user;
       state.error = "";
-      if (state.user.onboardingComplete) await loadFeed();
+      if (state.user.onboardingComplete) {
+        await loadFeed();
+        await openCommunitySession();
+      }
     } catch (error) {
       state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
     }
@@ -99,6 +111,18 @@ async function boot() {
 
 async function loadFeed() {
   state.notes = await api.feed();
+}
+
+async function openCommunitySession() {
+  await connectChat();
+  listenForChat(state.circles, () => {
+    if (state.tab === "lounges") render();
+  });
+  try {
+    await loadCircles(state.circles);
+  } catch {
+    // Circles stay empty until the member opens that page again.
+  }
 }
 
 function goPublic(page: PublicPage) {
@@ -348,7 +372,7 @@ function communityView() {
 }
 
 function loungesView() {
-  return `<div class="empty">Group lounges appear here after a cloud reaches 3 men and 3 women. Direct connections stay closed until both people opt in after a shared meetup.</div>`;
+  return circlesView(state.circles, state.user?.handle ?? "");
 }
 
 function safetyView() {
@@ -414,6 +438,8 @@ function bindPublic() {
     document.querySelector<HTMLButtonElement>("#clerkSignedInOut")?.addEventListener("click", async () => {
       setToken(null);
       state.user = null;
+      disconnectChat();
+      state.circles = emptyCircles();
       await clerk?.signOut();
       render();
     });
@@ -465,7 +491,10 @@ function bindPublic() {
         const session = await api.session();
         state.user = session.user;
         state.error = "";
-        if (state.user.onboardingComplete) await loadFeed();
+        if (state.user.onboardingComplete) {
+          await loadFeed();
+          await openCommunitySession();
+        }
         render();
       } catch (error) {
         state.error = error instanceof Error ? error.message : "Could not open your Clerk session.";
@@ -510,6 +539,7 @@ function bindOnboarding() {
         interestTags: tags,
       });
       await loadFeed();
+      await openCommunitySession();
       render();
     } catch (error) {
       state.error = error instanceof Error ? error.message : "Could not save profile.";
@@ -520,12 +550,33 @@ function bindOnboarding() {
 
 function bindShell() {
   document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
-    button.onclick = () => {
+    button.onclick = async () => {
       state.tab = button.dataset.tab as Tab;
       state.notice = "";
+      if (state.tab === "lounges") {
+        try {
+          await loadCircles(state.circles);
+          await connectChat();
+          listenForChat(state.circles, () => {
+            if (state.tab === "lounges") render();
+          });
+        } catch (error) {
+          state.error = error instanceof Error ? error.message : "Could not open Circles.";
+        }
+      }
       render();
     };
   });
+  if (state.tab === "lounges") {
+    bindCircles(
+      state.circles,
+      () => render(),
+      (message) => {
+        state.error = message;
+        render();
+      },
+    );
+  }
   document.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((button) => {
     button.onclick = () => {
       state.filter = button.dataset.filter ?? "All";
@@ -536,7 +587,13 @@ function bindShell() {
     button.onclick = async () => {
       try {
         if (button.dataset.joined === "true") await api.leaveNote(button.dataset.join!);
-        else await api.joinNote(button.dataset.join!);
+        else {
+          const joined = await api.joinNote(button.dataset.join!);
+          if (joined && typeof joined === "object" && "filled" in joined && joined.filled) {
+            state.notice = "Your group is full. The lounge and video room are ready.";
+            await loadCircles(state.circles);
+          }
+        }
         await loadFeed();
         state.error = "";
         render();
@@ -550,6 +607,8 @@ function bindShell() {
   document.querySelector<HTMLButtonElement>("#signOut")?.addEventListener("click", async () => {
     setToken(null);
     state.user = null;
+    disconnectChat();
+    state.circles = emptyCircles();
     await clerk?.signOut();
     state.publicPage = "home";
     history.pushState({}, "", "/");

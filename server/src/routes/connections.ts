@@ -184,13 +184,19 @@ connectionsRouter.get("/connections/:id/messages", requireAuth, async (req, res)
     res.status(access.status).json({ error: access.message });
     return;
   }
+  const limit = Math.min(Number(req.query.limit ?? 50) || 50, 100);
+  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : undefined;
   const messages = await prisma.message.findMany({
     where: { connectionId: req.params.id },
     include: { sender: true },
-    orderBy: { createdAt: "asc" },
-    take: 100,
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
-  res.json({ messages: messages.map(serializeMessage) });
+  res.json({
+    messages: messages.reverse().map(serializeMessage),
+    nextCursor: messages.length === limit ? messages[0]?.id ?? null : null,
+  });
 });
 
 connectionsRouter.post("/connections/:id/messages", requireAuth, async (req, res) => {

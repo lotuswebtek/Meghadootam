@@ -55,4 +55,31 @@ describe("direct connection rules", () => {
     expect(decision.ok).toBe(false);
     if (!decision.ok) expect(decision.code).toBe("FORBIDDEN");
   });
+
+  it("lets a lounge member read that lounge", () => {
+    expect(canReadLounge(true).ok).toBe(true);
+  });
+
+  it("opens DMs only after both people accept", () => {
+    const decision = canReadDirectMessages({
+      status: "ACCEPTED",
+      requesterAccepted: true,
+      recipientAccepted: true,
+      blocked: false,
+      isParticipant: true,
+    });
+    expect(decision.ok).toBe(true);
+  });
+
+  it("refuses a stranger reading someone else's direct chat", () => {
+    const decision = canReadDirectMessages({
+      status: "ACCEPTED",
+      requesterAccepted: true,
+      recipientAccepted: true,
+      blocked: false,
+      isParticipant: false,
+    });
+    expect(decision.ok).toBe(false);
+    if (!decision.ok) expect(decision.code).toBe("FORBIDDEN");
+  });
 });

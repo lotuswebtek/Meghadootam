@@ -25,6 +25,29 @@ async function userIdFromToken(token: string | undefined) {
   return user && !user.suspendedAt ? user.id : null;
 }
 
+async function loungeAccess(loungeId: string, userId: string) {
+  const member = await prisma.loungeMember.findUnique({
+    where: { loungeId_userId: { loungeId, userId } },
+  });
+  return canReadLounge(Boolean(member));
+}
+
+async function connectionAccess(connectionId: string, userId: string) {
+  const connection = await prisma.connection.findUnique({ where: { id: connectionId } });
+  if (!connection) {
+    return { ok: false as const, message: "Connection not found.", connection: null };
+  }
+  const decision = canReadDirectMessages({
+    status: connection.status,
+    requesterAccepted: connection.requesterAccepted,
+    recipientAccepted: connection.recipientAccepted,
+    blocked: await isBlockedEitherWay(connection.requesterId, connection.recipientId),
+    isParticipant: connection.requesterId === userId || connection.recipientId === userId,
+  });
+  if (!decision.ok) return { ok: false as const, message: decision.message, connection };
+  return { ok: true as const, message: "", connection };
+}
+
 export function attachSockets(io: Server) {
   io.use(async (socket, next) => {
     try {
@@ -47,26 +70,51 @@ export function attachSockets(io: Server) {
 
   io.on("connection", async (socket) => {
     const userId = socket.data.userId as string;
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const handle = user?.displayHandle ?? "member";
+    socket.data.handle = handle;
+
     const memberships = await prisma.loungeMember.findMany({ where: { userId } });
     for (const membership of memberships) {
       socket.join(`lounge:${membership.loungeId}`);
     }
+
+    const connections = await prisma.connection.findMany({
+      where: {
+        status: "ACCEPTED",
+        requesterAccepted: true,
+        recipientAccepted: true,
+        OR: [{ requesterId: userId }, { recipientId: userId }],
+      },
+    });
+    for (const connection of connections) {
+      if (!(await isBlockedEitherWay(connection.requesterId, connection.recipientId))) {
+        socket.join(`connection:${connection.id}`);
+      }
+    }
+
     socket.emit("ready", { ok: true });
 
-    socket.on("typing", (payload: { loungeId?: string; connectionId?: string }) => {
-      if (payload.loungeId) socket.to(`lounge:${payload.loungeId}`).emit("typing", { userId, loungeId: payload.loungeId });
+    socket.on("typing", async (payload: { loungeId?: string; connectionId?: string }) => {
+      if (payload.loungeId) {
+        const access = await loungeAccess(payload.loungeId, userId);
+        if (!access.ok) return;
+        socket.to(`lounge:${payload.loungeId}`).emit("typing", { handle, loungeId: payload.loungeId });
+      }
       if (payload.connectionId) {
-        socket.to(`connection:${payload.connectionId}`).emit("typing", { userId, connectionId: payload.connectionId });
+        const access = await connectionAccess(payload.connectionId, userId);
+        if (!access.ok) return;
+        socket.to(`connection:${payload.connectionId}`).emit("typing", {
+          handle,
+          connectionId: payload.connectionId,
+        });
       }
     });
 
     socket.on("message:send", async (payload: { loungeId?: string; connectionId?: string; body?: string }) => {
       try {
         if (payload.loungeId && payload.body) {
-          const member = await prisma.loungeMember.findUnique({
-            where: { loungeId_userId: { loungeId: payload.loungeId, userId } },
-          });
-          const access = canReadLounge(Boolean(member));
+          const access = await loungeAccess(payload.loungeId, userId);
           if (!access.ok) {
             socket.emit("error:message", { error: access.message });
             return;
@@ -90,29 +138,18 @@ export function attachSockets(io: Server) {
         }
 
         if (payload.connectionId && payload.body) {
-          const connection = await prisma.connection.findUnique({ where: { id: payload.connectionId } });
-          if (!connection) {
-            socket.emit("error:message", { error: "Connection not found." });
-            return;
-          }
-          const access = canReadDirectMessages({
-            status: connection.status,
-            requesterAccepted: connection.requesterAccepted,
-            recipientAccepted: connection.recipientAccepted,
-            blocked: await isBlockedEitherWay(connection.requesterId, connection.recipientId),
-            isParticipant: connection.requesterId === userId || connection.recipientId === userId,
-          });
-          if (!access.ok) {
+          const access = await connectionAccess(payload.connectionId, userId);
+          if (!access.ok || !access.connection) {
             socket.emit("error:message", { error: access.message });
             return;
           }
-          socket.join(`connection:${connection.id}`);
-          const saved = await saveConnectionMessage(connection.id, userId, payload.body);
+          socket.join(`connection:${access.connection.id}`);
+          const saved = await saveConnectionMessage(access.connection.id, userId, payload.body);
           if (!saved.ok) {
             socket.emit("error:message", { error: saved.message });
             return;
           }
-          io.to(`connection:${connection.id}`).emit("message:new", saved.message);
+          io.to(`connection:${access.connection.id}`).emit("message:new", saved.message);
           if (saved.warning) socket.emit("message:masked", { reason: saved.warning });
         }
       } catch {
@@ -121,16 +158,13 @@ export function attachSockets(io: Server) {
     });
 
     socket.on("connection:join", async (connectionId: string) => {
-      const connection = await prisma.connection.findUnique({ where: { id: connectionId } });
-      if (!connection) return;
-      const access = canReadDirectMessages({
-        status: connection.status,
-        requesterAccepted: connection.requesterAccepted,
-        recipientAccepted: connection.recipientAccepted,
-        blocked: await isBlockedEitherWay(connection.requesterId, connection.recipientId),
-        isParticipant: connection.requesterId === userId || connection.recipientId === userId,
-      });
+      const access = await connectionAccess(connectionId, userId);
       if (access.ok) socket.join(`connection:${connectionId}`);
+    });
+
+    socket.on("lounge:join", async (loungeId: string) => {
+      const access = await loungeAccess(loungeId, userId);
+      if (access.ok) socket.join(`lounge:${loungeId}`);
     });
   });
 }
