@@ -417,7 +417,6 @@ function memberHeader() {
         <span>Powered by Smart Meetup</span>
       </button>
       <nav class="site-links member-site-links">${publicMenuLinks()}</nav>
-      <nav class="member-topnav">${navButtons()}</nav>
       <div class="header-actions">
         <button class="ghost-btn notice-btn" id="noticeBtn" type="button" aria-label="Notifications">
           Notes${state.notifications.some((item) => !item.readAt) ? `<span class="dot"></span>` : ""}
@@ -435,7 +434,6 @@ function memberHeader() {
       </div>
       <nav class="member-menu" id="memberMenu">
         ${publicMenuLinks()}
-        ${navButtons()}
         <button class="note-btn compact" data-tab="safety" type="button">Verify identity</button>
         <button class="ghost-btn" id="themeToggle" type="button">Switch theme</button>
         <button class="ghost-btn" id="signOut" type="button">Sign out</button>
@@ -508,10 +506,6 @@ function shellView() {
     <div class="shell">
       ${memberHeader()}
       <aside class="sidenav">
-        <div class="brand">
-          <strong>Meghadootam</strong>
-          <span>Powered by Smart Meetup</span>
-        </div>
         ${navButtons()}
         <button class="ghost-btn" id="themeToggleSide" type="button">Switch theme</button>
       </aside>
