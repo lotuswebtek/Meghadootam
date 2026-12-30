@@ -1,4 +1,4 @@
-export type PublicPage = "home" | "how" | "community" | "safety" | "contact" | "signin" | "signup";
+export type PublicPage = "home" | "how" | "community" | "safety" | "contact" | "privacy" | "terms" | "signin" | "signup";
 
 export type MemberChrome = {
   signedIn: boolean;
@@ -16,6 +16,8 @@ export function pageFromPath(pathname: string): PublicPage {
   if (path === "/community") return "community";
   if (path === "/safety") return "safety";
   if (path === "/contact") return "contact";
+  if (path === "/privacy") return "privacy";
+  if (path === "/terms") return "terms";
   if (path === "/sign-in" || path.startsWith("/sign-in/")) return "signin";
   if (path === "/sign-up" || path.startsWith("/sign-up/")) return "signup";
   return "home";
@@ -128,6 +130,8 @@ function footer(member: MemberChrome | null) {
         <a href="/how-it-works" data-page="how">How it works</a>
         <a href="/safety" data-page="safety">Safety</a>
         <a href="/contact" data-page="contact">Contact</a>
+        <a href="/privacy" data-page="privacy">Privacy</a>
+        <a href="/terms" data-page="terms">Terms</a>
         ${
           member?.signedIn
             ? `<button class="ghost-btn" data-community="safety" type="button">Verify identity</button>`
@@ -331,6 +335,62 @@ function safetyPage(member: MemberChrome | null) {
   `;
 }
 
+function privacyPage() {
+  return `
+    <section class="page-hero reveal">
+      <p class="eyebrow">Privacy policy · draft</p>
+      <h1>How Meghadootam treats your information</h1>
+      <p class="lede">This draft is for closed beta and store review. It will be legally reviewed before public launch.</p>
+    </section>
+    <article class="glass-card legal-page reveal">
+      <h2>Who we are</h2>
+      <p>Meghadootam is a community app for friendship, culture, and group gatherings. It is not a dating or marriage service. The product is powered by Smart Meetup.</p>
+      <h2>What other members can see</h2>
+      <p>Other members see your display handle, avatar or optional photo, interest tags, verified badge, and city or neighborhood if you leave that setting on. They never see your legal name, email, phone number, social handles, or identity documents.</p>
+      <h2>What we collect</h2>
+      <p>We collect account details needed to sign in, onboarding choices, Cloud Notes you drop or join, lounge messages, reports, and device tokens if notifications are enabled. Location is stored as a city or neighborhood name only. Live GPS coordinates are not sent to the server.</p>
+      <h2>Identity verification</h2>
+      <p>Verified Member checks are handled by Persona when those keys are configured. Meghadootam stores verification status, inquiry ID, and verified city. Raw ID images and document numbers are not stored or shown in the app.</p>
+      <h2>Messages and safety</h2>
+      <p>Group chat is the default. Direct messages stay closed until two members share a filled lounge and both opt in. Phone numbers, emails, and social handles in chat are hidden. Members can block and report. Reports are reviewed by admins.</p>
+      <h2>Cloud Notes</h2>
+      <p>A Cloud Note that does not reach 3 men and 3 women dissolves after 24 hours. Dissolved notes leave no public failure record.</p>
+      <h2>Deletion</h2>
+      <p>You can delete your account from Profile. Deletion removes your private profile, signs you out, and anonymizes messages you sent. Contact the team if you need help with a deletion request.</p>
+      <h2>Contact</h2>
+      <p>Questions about privacy can be sent from the Contact page.</p>
+    </article>
+  `;
+}
+
+function termsPage() {
+  return `
+    <section class="page-hero reveal">
+      <p class="eyebrow">Terms of use · draft</p>
+      <h1>The community rules for Meghadootam</h1>
+      <p class="lede">This draft is for closed beta and store review. It will be legally reviewed before public launch.</p>
+    </section>
+    <article class="glass-card legal-page reveal">
+      <h2>A friendship community</h2>
+      <p>Meghadootam is for group friendship and culture. Dating, marriage matching, and romantic pressure are not allowed. Meetups need at least 6 people, with 3 men and 3 women.</p>
+      <h2>Your account</h2>
+      <p>You must be old enough to use the app under the store rating we publish, currently intended for adults 18 and over. Keep your sign-in details private. Use a display handle, not your legal name, in public spaces.</p>
+      <h2>Identity masking</h2>
+      <p>Do not ask other members for legal names, phone numbers, emails, or social handles. Do not post those details in chat. The app hides them when it can, and you must still respect the rule.</p>
+      <h2>Verification</h2>
+      <p>Cloud Notes and in-person gatherings require a Verified Member badge. In-person notes are limited to members verified in the same city. Verification does not make Meghadootam responsible for offline conduct, and members should still meet in public group settings.</p>
+      <h2>User content</h2>
+      <p>You are responsible for notes, messages, and reports you submit. Harassment, hate, sexual content, scams, and fake profiles are not allowed. We may remove content, suspend accounts, and review reports.</p>
+      <h2>Safety tools</h2>
+      <p>Use block and report when something feels wrong. Direct connections stay closed until both people opt in after a shared filled lounge.</p>
+      <h2>Account deletion</h2>
+      <p>You may delete your account at any time from Profile. Some safety records may be kept for a limited time when needed to investigate harm.</p>
+      <h2>Contact</h2>
+      <p>Questions about these terms can be sent from the Contact page.</p>
+    </article>
+  `;
+}
+
 function contactPage(notice: string, error: string) {
   return `
     <section class="page-hero reveal">
@@ -397,6 +457,10 @@ export function publicSiteView(
           ? safetyPage(member)
           : page === "contact"
             ? contactPage(notice, error)
+            : page === "privacy"
+              ? privacyPage()
+              : page === "terms"
+                ? termsPage()
             : page === "signin"
               ? authPage("signin", clerkReady, error)
               : page === "signup"

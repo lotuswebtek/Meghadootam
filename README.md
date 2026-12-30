@@ -35,7 +35,8 @@ On a phone, open the same site from the computer’s network address. On a wide 
 - Prompt 7: Persona or sandbox verification, block, report, privacy toggles, admin reports
 - Prompt 8: hosted events, profile and badge wall, in-app notifications
 - Prompt 9: loading skeletons, empty states, 3+3 celebration, drifting cards, contrast and overflow fixes, API rate limits and privacy checks
-- Public website: Home, How it works, Community, Safety, Contact, Sign in, Sign up
+- Prompt 10: 12-user seed, closed-beta end-to-end tests, Sentry hooks, privacy and terms drafts, store listings, and brand icon/splash assets
+- Public website: Home, How it works, Community, Safety, Contact, Privacy, Terms, Sign in, Sign up
 
 ## Hosting
 
@@ -79,3 +80,29 @@ Set `ADMIN_HANDLES` to the display handles that should see reports and suspend m
 Public responses still use handle-only DTOs. Lounge and connection lookups now return 404 to non-members. Chat bodies are capped at 1000 characters on REST and sockets. The API rate-limits sign-in, contact, and write requests.
 
 `npm audit` on the API still reports high findings in Prisma 7 tooling and Zod 3. Those fixes currently need Prisma 8 or Zod 4, which are breaking upgrades, so they are left for a planned migration. The website audit is clean.
+
+## Prompt 10: seed, tests, and store prep
+
+Seed a **local or staging** database only. The seed script refuses hosted Railway URLs unless `ALLOW_SEED=true`.
+
+```bash
+cd server
+npx prisma migrate deploy
+npm run seed
+```
+
+The seed creates 12 verified test members, 6 women and 6 men, across Mumbai, Pune, Bengaluru, and Delhi NCR, plus sample Cloud Notes. Local seed password: `CloudNote1`.
+
+Run the closed-beta journey against a local database:
+
+```bash
+cd server
+npm test
+npm run test:e2e
+```
+
+The end-to-end test signs up 6 members, uses sandbox verification, drops a note, fills 3+3, opens a lounge, sends chat, and dissolves an unfinished note. It skips when `DATABASE_URL` is missing, unreachable, or points at a hosted database.
+
+Sentry stays off until you set `SENTRY_DSN` on the API and `VITE_SENTRY_DSN` on the website.
+
+Draft legal pages: `/privacy` and `/terms`. Store copy, beta checklist, Railway notes, and submission steps are in `docs/`. Brand icon, splash, and screenshots are in `store/`.

@@ -19,6 +19,9 @@ import { attachSockets } from "./socket.js";
 import { setIo } from "./realtime.js";
 import { dissolveExpiredNotes, remindUpcomingMeetups } from "./jobs/dissolveNotes.js";
 import { authLimiter, contactLimiter, globalLimiter, writeLimiter } from "./security/rateLimit.js";
+import { captureServerError, initSentry } from "./sentry.js";
+
+initSentry();
 
 const app = express();
 const httpServer = createServer(app);
@@ -84,6 +87,14 @@ app.use(eventsRouter);
 app.use(notificationsRouter);
 app.use("/contact", contactLimiter);
 app.use(contactRouter);
+
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  captureServerError(error);
+  console.error(error);
+  if (!res.headersSent) {
+    res.status(500).json({ error: "Something went wrong." });
+  }
+});
 
 attachSockets(io);
 

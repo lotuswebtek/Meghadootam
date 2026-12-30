@@ -38,6 +38,7 @@ import {
 } from "./safety";
 import { emptyEvents, eventDialogHtml, eventsView, type EventsState } from "./events";
 import { celebrationHtml, emptyState, escapeHtml, skeletonList } from "./ui";
+import { initSentry } from "./sentry";
 
 const AVATARS = [
   { id: "megha", glyph: "मे", color: "#3B4A6B" },
@@ -101,6 +102,7 @@ function hoursLeft(expiresAt: string) {
 }
 
 async function boot() {
+  initSentry();
   applyTheme();
   setTokenProvider(clerkToken);
   setClerkAppNavigate((to, replace) => {

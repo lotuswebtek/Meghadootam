@@ -15,7 +15,9 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "dissolve": "tsx src/jobs/runDissolve.ts",
-    "test": "vitest run"
+    "seed": "tsx prisma/seed.ts",
+    "test": "vitest run",
+    "test:e2e": "vitest run src/e2e/beta.e2e.test.ts"
   },
   "engines": {
     "node": ">=20"
@@ -24,6 +26,7 @@
     "@clerk/backend": "^3.41.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "7.10.1",
+    "@sentry/node": "^11.30.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

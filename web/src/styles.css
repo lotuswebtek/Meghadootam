@@ -257,6 +257,10 @@ dialog::backdrop { background: rgba(18, 24, 36, 0.45); }
   .member-header .member-menu a[data-page] { display: none; }
 }
 .public-main { position: relative; z-index: 1; width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 80px; }
+.legal-page { max-width: 760px; }
+.legal-page h2 { margin: 22px 0 8px; font-size: 22px; }
+.legal-page p { color: var(--muted); line-height: 1.6; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .hero-stage { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; min-height: 68vh; }
 .hero-copy .lede { font-size: 18px; max-width: 560px; }
 .hero-visual { position: relative; min-height: 420px; transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.2s ease; }

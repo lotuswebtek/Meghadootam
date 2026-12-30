@@ -11,6 +11,7 @@
   "dependencies": {
     "@clerk/clerk-js": "^6.50.6",
     "@clerk/ui": "^1.48.0",
+    "@sentry/browser": "^11.30.0",
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
