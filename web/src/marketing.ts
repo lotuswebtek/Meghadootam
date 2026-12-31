@@ -33,18 +33,18 @@ export function pathForPage(page: PublicPage) {
 
 function clouds() {
   return `
-    <div class="sky" aria-hidden="true">
-      <div class="sun"></div>
-      <div class="cloud cloud-a"></div>
-      <div class="cloud cloud-b"></div>
-      <div class="cloud cloud-c"></div>
-      <div class="cloud cloud-d"></div>
-      <div class="cloud cloud-e"></div>
-      <div class="cloud cloud-f"></div>
-      <div class="spark s1"></div>
-      <div class="spark s2"></div>
-      <div class="spark s3"></div>
-      <div class="mist"></div>
+    <div class="sky">
+      <div class="sun" aria-hidden="true"></div>
+      <button class="cloud cloud-a" type="button" aria-label="Puff this cloud"></button>
+      <button class="cloud cloud-b" type="button" aria-label="Puff this cloud"></button>
+      <button class="cloud cloud-c" type="button" aria-label="Puff this cloud"></button>
+      <button class="cloud cloud-d" type="button" aria-label="Puff this cloud"></button>
+      <button class="cloud cloud-e" type="button" aria-label="Puff this cloud"></button>
+      <button class="cloud cloud-f" type="button" aria-label="Puff this cloud"></button>
+      <div class="spark s1" aria-hidden="true"></div>
+      <div class="spark s2" aria-hidden="true"></div>
+      <div class="spark s3" aria-hidden="true"></div>
+      <div class="mist" aria-hidden="true"></div>
     </div>
   `;
 }
@@ -147,9 +147,12 @@ function homePage() {
   return `
     <section class="hero-stage reveal">
       <div class="hero-copy">
-        <p class="eyebrow">Megha-Patra · Cloud Notes</p>
-        <h1>Drop a note.<br />Watch a circle form.</h1>
-        <p class="lede">A warm community for friendship, culture, and group gatherings. Pick an interest, join a drifting cloud, and meet when 3 men and 3 women are ready.</p>
+        <p class="eyebrow">A warm hello from the clouds</p>
+        <h1>Come sit with us.<br />A circle can start here.</h1>
+        <p class="lede">A friendly community for friendship, culture, and group gatherings. Pick an interest, join a drifting cloud, and meet when 3 men and 3 women are ready.</p>
+        <div class="chip-row interest-pick" id="heroInterests">
+          ${INTERESTS.map((tag, index) => `<button class="chip ${index === 0 ? "active" : ""}" data-hero-tag="${tag}" type="button">${tag}</button>`).join("")}
+        </div>
         <div class="hero-actions">
           <a class="note-btn compact" href="/sign-up" data-page="signup">Become a member</a>
           <a class="ghost-btn" href="#try-cloud">Try a cloud</a>
@@ -163,8 +166,8 @@ function homePage() {
       </div>
       <div class="hero-visual" id="heroVisual">
         <article class="float-note n1">
-          <span>Online · Yoga</span>
-          <strong>Sunrise stretch circle</strong>
+          <span id="heroNoteMeta">Online · Yoga</span>
+          <strong id="heroNoteTitle">Sunrise stretch circle</strong>
           <small>2/3 men · 3/3 women</small>
         </article>
         <article class="float-note n2">
@@ -524,7 +527,35 @@ export function bindPublicChrome(
   );
   document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
   bindHomePlay();
+  bindHeroInterests();
+  bindCloudPuffs();
   bindParallax();
+}
+
+function bindHeroInterests() {
+  const title = document.querySelector<HTMLElement>("#heroNoteTitle");
+  const meta = document.querySelector<HTMLElement>("#heroNoteMeta");
+  if (!title || !meta) return;
+  document.querySelectorAll<HTMLButtonElement>("[data-hero-tag]").forEach((button) => {
+    button.onclick = () => {
+      document.querySelectorAll("[data-hero-tag]").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      const tag = button.dataset.heroTag ?? "Yoga";
+      title.textContent = `${tag} circle`;
+      meta.textContent = `Online · ${tag}`;
+    };
+  });
+}
+
+function bindCloudPuffs() {
+  document.querySelectorAll<HTMLButtonElement>(".sky .cloud").forEach((cloud) => {
+    cloud.onclick = () => {
+      cloud.classList.remove("puff");
+      void cloud.offsetWidth;
+      cloud.classList.add("puff");
+      window.setTimeout(() => cloud.classList.remove("puff"), 560);
+    };
+  });
 }
 
 function bindParallax() {

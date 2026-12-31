@@ -58,8 +58,7 @@ const AVATARS = [
 type Tab = "home" | "community" | "lounges" | "safety" | "profile";
 
 const state = {
-  theme: (localStorage.getItem("meghadootam.theme") as "light" | "dark" | null) ??
-    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  theme: (localStorage.getItem("meghadootam.theme") as "light" | "dark" | null) ?? "light",
   tab: "home" as Tab,
   publicPage: pageFromPath(window.location.pathname),
   authMode: "login" as "login" | "register",
