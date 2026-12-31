@@ -57,6 +57,10 @@ function memberChip(member: PublicMember, loungeId = "", ownHandle = "") {
   }${member.handle === ownHandle ? "" : reportButton(member.handle, loungeId)}</span>`;
 }
 
+function videoLabel(lounge: Lounge) {
+  return lounge.videoProvider === "zoom" || lounge.videoLink.includes("zoom.us") ? "Join Zoom" : "Join video";
+}
+
 function meetupTimer(lounge: Lounge) {
   const target = lounge.scheduledFor ? new Date(lounge.scheduledFor) : null;
   if (!target) return "Lounge open · video room ready";
@@ -87,7 +91,7 @@ function chatPanel(circles: CirclesState, ownHandle: string) {
         lounge
           ? `<p class="muted">${meetupTimer(lounge)}</p>
              <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
-             <a class="note-btn compact" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">Join video</a>
+             <a class="note-btn compact" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">${videoLabel(lounge)}</a>
              <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report this lounge</button>`
           : `<p class="muted">Direct messages stay open only while both people opt in.</p>
              ${connection ? reportButton(connection.other.handle) : ""}`
@@ -149,7 +153,7 @@ export function circlesView(circles: CirclesState, ownHandle: string, loading = 
                     <div class="member-row">${lounge.members.map((member) => memberChip(member, lounge.id, ownHandle)).join("")}</div>
                     <div class="row">
                       <button class="note-btn" data-open-lounge="${lounge.id}" type="button">Open lounge</button>
-                      <a class="ghost-btn" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">Join video</a>
+                      <a class="ghost-btn" href="${escapeHtml(lounge.videoLink)}" target="_blank" rel="noreferrer">${videoLabel(lounge)}</a>
                       <button class="ghost-btn" data-report-handle="" data-report-lounge="${lounge.id}" type="button">Report lounge</button>
                     </div>
                   </article>`,

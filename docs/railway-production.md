@@ -22,7 +22,10 @@ On the production API service, set:
 - `CORS_ORIGIN=https://meghadootam.vercel.app`
 - `JWT_SECRET` only if a non-Clerk path is still enabled
 - `DEV_BYPASS_VERIFICATION=false`
-- `VIDEO_PROVIDER=stub` until Zoom or Jitsi is chosen
+- `VIDEO_PROVIDER=stub` until the Zoom keys below are added
+- `VIDEO_PROVIDER=zoom` after the Zoom keys are saved
+- `ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET`, `ZOOM_HOST_USER_ID` from a Zoom Server-to-Server OAuth app
+- `ZOOM_HOST_USER_ID` is the Zoom user email that will host the group meetings
 - `ADMIN_HANDLES` for report reviewers
 - `PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`, `PERSONA_WEBHOOK_SECRET` when Persona is ready
 - `SENTRY_DSN` if you want API error tracking

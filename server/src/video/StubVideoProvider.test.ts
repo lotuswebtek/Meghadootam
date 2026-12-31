@@ -15,8 +15,8 @@ describe("video provider stub", () => {
     expect(meeting.joinUrl).toContain("lounge_1");
   });
 
-  it("falls back to the stub when Zoom or Jitsi is selected", () => {
-    process.env.VIDEO_PROVIDER = "zoom";
+  it("falls back to the stub when Jitsi is selected", () => {
+    process.env.VIDEO_PROVIDER = "jitsi";
     expect(createVideoProvider()).toBeInstanceOf(StubVideoProvider);
     process.env.VIDEO_PROVIDER = "stub";
   });

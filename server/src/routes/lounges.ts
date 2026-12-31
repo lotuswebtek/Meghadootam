@@ -37,6 +37,7 @@ loungesRouter.get("/lounges", requireAuth, async (req, res) => {
       city: lounge.note.city,
       scheduledFor: lounge.note.scheduledFor,
       videoLink: lounge.videoLink,
+      videoProvider: lounge.videoProvider,
       createdAt: lounge.createdAt,
       members: lounge.members
         .filter((member) => member.userId === userId || !blocked.has(member.userId))
@@ -65,6 +66,7 @@ loungesRouter.get("/lounges/:id", requireAuth, async (req, res) => {
     city: lounge.note.city,
     scheduledFor: lounge.note.scheduledFor,
     videoLink: lounge.videoLink,
+    videoProvider: lounge.videoProvider,
     createdAt: lounge.createdAt,
     members: lounge.members
       .filter((member) => member.userId === userId || !blocked.has(member.userId))

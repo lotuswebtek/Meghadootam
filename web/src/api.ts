@@ -80,6 +80,7 @@ export type Lounge = {
   city: string | null;
   scheduledFor: string | null;
   videoLink: string;
+  videoProvider?: string | null;
   createdAt: string;
   members: PublicMember[];
 };
