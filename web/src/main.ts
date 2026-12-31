@@ -100,6 +100,35 @@ function hoursLeft(expiresAt: string) {
   return Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 36e5));
 }
 
+function greetingLabel() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function memberPhotoChrome(): MemberChrome {
+  const avatar = avatarFor(state.user?.avatarId ?? null);
+  return {
+    signedIn: true,
+    handle: state.user?.handle ?? clerk?.user?.username ?? clerk?.user?.firstName ?? "member",
+    photoUrl: clerk?.user?.imageUrl ?? null,
+    glyph: avatar.glyph,
+    color: avatar.color,
+  };
+}
+
+function profilePhotoControl() {
+  const chrome = memberPhotoChrome();
+  return `
+    <label class="hub-photo">
+      <input class="photo-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+      ${avatarMarkup(chrome, "lg")}
+      <span>${chrome.photoUrl ? "Change photo" : "Add photo"}</span>
+    </label>
+  `;
+}
+
 async function boot() {
   initSentry();
   applyTheme();
@@ -179,6 +208,7 @@ async function openMemberSession() {
         await loadFeed();
         await openCommunitySession();
         await loadEvents();
+        await loadCircles(state.circles).catch(() => undefined);
         await loadNotifications();
         state.listLoading = false;
         if (state.tab === "safety") {
@@ -507,17 +537,29 @@ function shellView() {
     <div class="shell">
       ${memberHeader()}
       <aside class="sidenav">
+        <div class="side-brand">
+          <span class="logo-cloud" aria-hidden="true"></span>
+          <div>
+            <strong>Cloud Hub</strong>
+            <span>Your circle at a glance</span>
+          </div>
+        </div>
         ${navButtons()}
+        <button class="note-btn" id="dropNoteSide" type="button">+ Drop Cloud Note</button>
         <button class="ghost-btn" id="themeToggleSide" type="button">Switch theme</button>
       </aside>
       <main class="main">
-        <header class="topbar">
+        ${
+          state.tab === "home"
+            ? ""
+            : `<header class="topbar">
           <div>
             <p class="eyebrow">${titles[state.tab][0]}</p>
             <h2>${titles[state.tab][1]}</h2>
           </div>
           <button class="note-btn compact" id="dropNote" type="button">+ Drop Cloud Note</button>
-        </header>
+        </header>`
+        }
         ${state.notice ? `<p class="notice">${state.notice}</p>` : ""}
         ${state.error ? `<p class="error">${state.error}</p>` : ""}
         ${
@@ -604,7 +646,83 @@ function homeView() {
   const notes = state.notes.filter(
     (note) => state.filter === "All" || note.interestTags.includes(state.filter),
   );
+  const joined = state.notes.filter((note) => note.joined);
+  const handle = escapeHtml(state.user?.handle ?? "friend");
+  const city = escapeHtml(state.user?.city ?? "your city");
+  const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   return `
+    <section class="hub-dash">
+      <article class="hub-banner">
+        ${profilePhotoControl()}
+        <div class="hub-banner-copy">
+          <p class="eyebrow">Cloud Hub</p>
+          <h2>${greetingLabel()}, ${handle}</h2>
+          <p>${today} · ${city}</p>
+          <p class="hub-banner-lede">Drop a note, join a drifting cloud, and meet when 3 men and 3 women are ready.</p>
+        </div>
+        <button class="note-btn compact" id="dropNote" type="button">+ Drop Cloud Note</button>
+      </article>
+      <div class="hub-stats">
+        <article class="hub-stat"><strong>${state.notes.length}</strong><span>Open clouds</span><small>Drifting near you</small></article>
+        <article class="hub-stat"><strong>${joined.length}</strong><span>Joined</span><small>Circles you entered</small></article>
+        <article class="hub-stat"><strong>${state.circles.lounges.length}</strong><span>Lounges</span><small>Filled groups</small></article>
+        <article class="hub-stat"><strong>${state.user?.verified ? "Yes" : "Soon"}</strong><span>Verified</span><small>${
+          state.user?.verified ? "Identity checked" : "Verify when ready"
+        }</small></article>
+      </div>
+      <div class="hub-panels">
+        <article class="card hub-panel">
+          <div class="card-top">
+            <h3>Drifting clouds</h3>
+            <button class="ghost-btn compact-action" data-tab="community" type="button">See events</button>
+          </div>
+          ${
+            state.listLoading
+              ? skeletonList(2)
+              : notes.length
+                ? notes
+                    .slice(0, 4)
+                    .map(
+                      (note) => `
+                  <div class="hub-row">
+                    <div>
+                      <strong>${escapeHtml(note.title)}</strong>
+                      <p class="muted">${note.mode === "ONLINE" ? "Online" : escapeHtml(note.city ?? "In person")} · ${hoursLeft(note.expiresAt)}h left</p>
+                    </div>
+                    <span class="pill">${note.balance.men + note.balance.women}/6</span>
+                  </div>`,
+                    )
+                    .join("")
+                : emptyState("Cloud Hub", "No clouds drifting yet — drop the first one.")
+          }
+        </article>
+        <article class="card hub-panel">
+          <div class="card-top">
+            <h3>Circle progress</h3>
+            <button class="ghost-btn compact-action" data-tab="lounges" type="button">Open circles</button>
+          </div>
+          ${
+            joined.length
+              ? joined
+                  .slice(0, 4)
+                  .map((note) => {
+                    const filled = note.balance.men + note.balance.women;
+                    return `
+                  <div class="hub-progress">
+                    <div class="card-top">
+                      <strong>${escapeHtml(note.title)}</strong>
+                      <span class="muted">${filled}/6</span>
+                    </div>
+                    <div class="meter"><span class="men" style="width:${(note.balance.men / 3) * 100}%"></span><span class="women" style="width:${(note.balance.women / 3) * 100}%"></span></div>
+                    <p class="muted">${note.balance.men}/3 men · ${note.balance.women}/3 women</p>
+                  </div>`;
+                  })
+                  .join("")
+              : emptyState("Circle progress", "Join a cloud to watch the 3 + 3 meter fill.")
+          }
+        </article>
+      </div>
+    </section>
     <div class="chip-row">
       ${["All", ...(state.config?.interestTags ?? [])]
         .map((tag) => `<button class="chip ${state.filter === tag ? "active" : ""}" data-filter="${tag}">${tag}</button>`)
@@ -655,11 +773,10 @@ function loungesView() {
 }
 
 function profileView() {
-  const avatar = avatarFor(state.user?.avatarId ?? null);
   const location = state.user?.locationLabel ?? `${state.user?.city ?? "City hidden"} · Within 5 km`;
   return `
     <article class="card profile-head">
-      ${state.user?.showPhoto === false ? "" : `<div class="avatar lg round" style="background:${avatar.color}">${avatar.glyph}</div>`}
+      ${profilePhotoControl()}
       <div>
         <h3>${escapeHtml(state.user?.handle ?? "")}</h3>
         <p class="muted">${escapeHtml(location)}</p>
@@ -1144,7 +1261,30 @@ function bindShell() {
     }
   });
   const dialog = document.querySelector<HTMLDialogElement>("#noteDialog")!;
-  document.querySelector<HTMLButtonElement>("#dropNote")!.onclick = () => dialog.showModal();
+  document.querySelectorAll<HTMLButtonElement>("#dropNote, #dropNoteSide").forEach((button) => {
+    button.onclick = () => dialog.showModal();
+  });
+  document.querySelectorAll<HTMLInputElement>(".photo-upload").forEach((input) => {
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        if (!clerk?.user) throw new Error("Sign in to upload a photo.");
+        if (!file.type.startsWith("image/")) throw new Error("Please choose an image.");
+        if (file.size > 5_000_000) throw new Error("Please choose a photo under 5 MB.");
+        state.notice = "Uploading your photo…";
+        state.error = "";
+        render();
+        await clerk.user.setProfileImage({ file });
+        await clerk.user.reload();
+        state.notice = "Profile picture updated.";
+      } catch (error) {
+        state.notice = "";
+        state.error = error instanceof Error ? error.message : "Could not upload that photo.";
+      }
+      render();
+    };
+  });
   document.querySelector<HTMLFormElement>("#noteForm")!.onsubmit = async (event) => {
     const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | null;
     if (submitter?.value !== "submit") return;

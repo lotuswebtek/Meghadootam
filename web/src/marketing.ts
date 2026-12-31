@@ -49,7 +49,7 @@ function clouds() {
   `;
 }
 
-export function avatarMarkup(member: MemberChrome, size: "sm" | "md" = "md") {
+export function avatarMarkup(member: MemberChrome, size: "sm" | "md" | "lg" = "md") {
   const photo = member.photoUrl
     ? `<img src="${member.photoUrl}" alt="${member.handle}" />`
     : `<span>${member.glyph}</span>`;
